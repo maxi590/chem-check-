@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemie-Checker · Reinigungssysteme</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #171e2e; --panel2: #1e2740; --border: #2c3757;
+    --text: #e8edf7; --muted: #93a1bf; --accent: #4fa3ff;
+    --good: #3ecf8e; --warn: #f5b942; --bad: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: .92rem; margin-bottom: 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: .92rem; }
+  .tab.active { background: var(--panel2); color: var(--text); border-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="text"], select {
+    flex: 1 1 220px; background: var(--panel2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 11px 14px; font-size: 1rem; outline: none; }
+  input[type="text"]:focus { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #08101d; border: none; border-radius: 10px;
+    padding: 11px 20px; font-size: .98rem; font-weight: 600; cursor: pointer; }
+  button.primary:hover { filter: brightness(1.1); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 20px; padding: 4px 12px; font-size: .8rem; cursor: pointer; }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  .verdict { border-radius: 12px; padding: 14px 16px; margin: 14px 0; font-size: .98rem; line-height: 1.5; }
+  .v-ok   { background: rgba(62,207,142,.1);  border: 1px solid rgba(62,207,142,.4); }
+  .v-warn { background: rgba(245,185,66,.1);  border: 1px solid rgba(245,185,66,.4); }
+  .v-bad  { background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.4); }
+  .v-info { background: rgba(79,163,255,.08); border: 1px solid rgba(79,163,255,.35); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: rgba(79,163,255,.06); }
+  .tag { display: inline-block; border-radius: 6px; padding: 2px 8px; font-size: .74rem; font-weight: 600; }
+  .tag.Säure  { background: rgba(255,107,107,.16); color: #ff9b9b; }
+  .tag.Base   { background: rgba(79,163,255,.16);  color: #8cc2ff; }
+  .tag.Amin   { background: rgba(62,207,142,.14);  color: #7fe0b4; }
+  .tag.Salz   { background: rgba(200,200,200,.12); color: #cfd6e4; }
+  .tag.Oxidationsmittel { background: rgba(255,140,60,.15); color: #ffb27a; }
+  .tag.Reduktionsmittel { background: rgba(180,140,255,.14); color: #cbb2ff; }
+  .tag.Lösungsmittel    { background: rgba(120,200,255,.12); color: #9dd4ff; }
+  .tag.Tensid { background: rgba(255,220,100,.12); color: #ffe08a; }
+  .tag.Chelatbildner { background: rgba(120,255,220,.1); color: #8fe8d2; }
+  .tag.Enzym  { background: rgba(255,160,200,.12); color: #ffb3d4; }
+  .tag.Inhibitor { background: rgba(160,200,255,.12); color: #b9d4ff; }
+  .tag.Sonstiges { background: rgba(200,200,200,.1); color: #c4ccdb; }
+  .muted { color: var(--muted); }
+  .small { font-size: .85rem; }
+  .formula { font-size: 1.15rem; font-family: Georgia, serif; }
+  h3 { margin: 0 0 10px; font-size: 1.02rem; }
+  .hint { color: var(--muted); font-size: .82rem; margin-top: 8px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 4px 0; line-height: 1.5; }
+  .kbd { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 1px 7px; font-size: .8rem; font-family: monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧪 Chemie-Checker für Reinigungssysteme</h1>
+  <div class="sub">Verbindung eingeben → Plausibilität prüfen · Klassifizierung · Einsatz im Reinigungssystem · Kombinations-Gefahren</div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="single">Einzelanalyse</div>
+    <div class="tab" data-tab="combo">Kombination prüfen</div>
+    <div class="tab" data-tab="db">Stoffdatenbank</div>
+    <div class="tab" data-tab="help">Hilfe</div>
+  </div>
+
+  <div class="panel active" id="panel-single">
+    <div class="card">
+      <h3>Chemische Verbindung prüfen</h3>
+      <div class="row">
+        <input type="text" id="singleInput" placeholder="z. B. NaOH, H2SO4, C6H8O7 (Citronensäure), NH3, NaOCl …" autocomplete="off">
+        <button class="primary" id="singleBtn">Prüfen</button>
+      </div>
+      <div class="chips" id="singleChips"></div>
+      <div class="hint">Akzeptiert: Summenformeln (auch Klammern, Hydrate wie <span class="kbd">CuSO4·5H2O</span> und Ladungen wie <span class="kbd">NH4+</span> / <span class="kbd">SO4^2-</span>) sowie Trivialnamen aus der Datenbank (z. B. „Natronlauge“, „Citronensäure“).</div>
+    </div>
+    <div id="singleOut"></div>
+  </div>
+
+  <div class="panel" id="panel-combo">
+    <div class="card">
+      <h3>Kombination von zwei Stoffen prüfen</h3>
+      <div class="row">
+        <input type="text" id="comboA" placeholder="Stoff 1, z. B. NaOCl">
+        <input type="text" id="comboB" placeholder="Stoff 2, z. B. HCl">
+        <button class="primary" id="comboBtn">Prüfen</button>
+      </div>
+      <div class="chips" id="comboChips"></div>
+      <div class="hint">Wichtig für Reinigungssysteme: Chlorreiniger + Säure → Chlorgas! Chlorreiniger + Ammoniak/Amine → Chlorkamine! Auch Entkalker + Carbonat (Schaum/Überdruck) wird geprüft.</div>
+    </div>
+    <div id="comboOut"></div>
+  </div>
+
+  <div class="panel" id="panel-db">
+    <div class="card">
+      <h3>Stoffdatenbank</h3>
+      <div class="row">
+        <input type="text" id="dbFilter" placeholder="Filtern (Name, Formel, Kategorie …)">
+        <select id="dbCat"><option value="">Alle Kategorien</option></select>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <table id="dbTable">
+        <thead><tr><th>Formel</th><th>Name</th><th>Kategorie</th><th>pH (ca.)</th><th>Einsatz Reinigung</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-help">
+    <div class="card">
+      <h3>Was macht die App?</h3>
+      <ul>
+        <li><b>Syntaxprüfung:</b> Summenformeln werden geparst (Elemente, Klammern, Hydrate, Ladungen). Ungültige Elementsymbole werden erkannt.</li>
+        <li><b>Ladungsbilanz / Valenzprüfung:</b> Bei anorganischen Verbindungen wird durch Variieren typischer Oxidationsstufen geprüft, ob die Formel elektrisch plausibel ist (<span class="kbd">NaOH ✓</span>, <span class="kbd">NaO2H2 ✗</span>).</li>
+        <li><b>Klassifizierung:</b> Säure, Base, Amin, Salz, Oxidationsmittel, Reduktionsmittel, Lösungsmittel, Tensid, Chelatbildner, Enzym, Inhibitor.</li>
+        <li><b>Reinigungssystem-Bewertung:</b> passender Systemtyp (alkalisch / sauer / neutral / desinfizierend), Materialverträglichkeit, Gefahren.</li>
+        <li><b>Kombinationsprüfung:</b> gefährliche und ungeeignete Mischungen zweier Stoffe.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Eingabe-Beispiele</h3>
+      <ul>
+        <li><span class="kbd">NaOH</span> – Natriumhydroxid (starke Lauge)</li>
+        <li><span class="kbd">C6H8O7</span> – Citronensäure</li>
+        <li><span class="kbd">NH2SO3H</span> – Sulfaminsäure (Maschinen-Entkalker)</li>
+        <li><span class="kbd">CuSO4·5H2O</span> – Hydrat mit Punkt</li>
+        <li><span class="kbd">SO4^2-</span> – geladenes Ion</li>
+        <li><span class="kbd">MEA</span> / <span class="kbd">Ethanolamin</span> – Kurzname bzw. Trivialname</li>
+      </ul>
+      <p class="muted small">⚠️ Die App ist ein technisches Prüf- und Planungswerkzeug auf Basis chemischer Grunddaten. Sie ersetzt kein Sicherheitsdatenblatt und keine Gefahrstoffbeurteilung. Immer SDS und Betriebsvorschriften beachten.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   TEIL 1: CHEMIE-ENGINE (reine Logik, ohne DOM – testbar)
+   ============================================================ */
+
+const ATOMIC_MASSES = {
+  H:1.008, He:4.003, Li:6.94, Be:9.012, B:10.81, C:12.011, N:14.007, O:15.999,
+  F:18.998, Ne:20.18, Na:22.99, Mg:24.305, Al:26.982, Si:28.085, P:30.974,
+  S:32.06, Cl:35.45, Ar:39.948, K:39.098, Ca:40.078, Sc:44.956, Ti:47.867,
+  V:50.942, Cr:51.996, Mn:54.938, Fe:55.845, Co:58.933, Ni:58.693, Cu:63.546,
+  Zn:65.38, Ga:69.723, Ge:72.63, As:74.922, Se:78.971, Br:79.904, Kr:83.798,
+  Rb:85.468, Sr:87.62, Y:88.906, Zr:91.224, Nb:92.906, Mo:95.95, Ru:101.07,
+  Rh:102.906, Pd:106.42, Ag:107.868, Cd:112.414, In:114.818, Sn:118.71, Sb:121.76,
+  Te:127.6, I:126.904, Xe:131.293, Cs:132.905, Ba:137.327, La:138.905, Ce:140.116,
+  W:183.84, Pt:195.084, Au:196.967, Hg:200.592, Tl:204.38, Pb:207.2, Bi:208.98,
+  Th:232.038, U:238.029
+};
+
+const OXIDATION_STATES = {
+  H:[1,-1], O:[-2,-1,0], F:[-1],
+  Cl:[-1,1,3,4,5,7], Br:[-1,1,3,5], I:[-1,1,3,5,7],
+  N:[-3,0,1,2,3,4,5], S:[-2,2,3,4,6], P:[-3,3,5], C:[-4,-3,-2,-1,0,1,2,3,4],
+  Se:[-2,4,6], As:[-3,3,5], B:[3], Si:[4,-4],
+  Li:[1], Na:[1], K:[1], Rb:[1], Cs:[1], Be:[2], Mg:[2], Ca:[2], Sr:[2], Ba:[2],
+  Al:[3], Zn:[2], Cd:[2], Cu:[1,2], Ag:[1], Au:[1,3], Hg:[1,2],
+  Fe:[2,3], Co:[2,3], Ni:[2], Mn:[2,4,6,7], Cr:[2,3,6], V:[3,4,5],
+  Sn:[2,4], Pb:[2,4], Ti:[4], W:[6], Mo:[6], Bi:[3], Sb:[3,5], Te:[-2,4]
+};
+
+const ORGANIC_ELEMENTS = new Set(["C","H","N","O","S","P","F","Cl","Br","I","Si"]);
+
+/* --- Summenformel-Parser --------------------------------------
+   Unterstützt: Klammern ( ) [ ], Multiplikatoren, Hydrate mit · oder *,
+   führende Koeffizienten, Ladungen am Ende (SO4^2-, NH4+, Mg2+)   */
+function parseFormula(rawInput) {
+  const result = { ok: false, error: null, elements: null, charge: 0, hydrated: false };
+  if (typeof rawInput !== "string" || !rawInput.trim()) { result.error = "Leere oder ungültige Eingabe."; return result; }
+  let s = rawInput.trim().replace(/\s+/g, "").replace(/[·∙*]/g, "·");
+  const hasCaret = s.includes("^");
+
+  let charge = 0;
+  if (hasCaret) {
+    const ci = s.indexOf("^");
+    const left = s.slice(0, ci);
+    const right = s.slice(ci + 1);
+    const mr = right.match(/^(\d*)([+-])$/);
+    if (!mr) { result.error = "Ungültige Ladungsangabe nach „^“ (erwartet z. B. SO4^2-)."; return result; }
+    charge = (mr[2] === "+" ? 1 : -1) * (mr[1] === "" ? 1 : parseInt(mr[1], 10));
+    s = left;
+  } else {
+    s = s.replace(/\^/g, "");
+    const lastChar = s.charAt(s.length - 1);
+    if (lastChar === "+" || lastChar === "-") {
+      const sign = lastChar === "+" ? 1 : -1;
+      const body = s.slice(0, -1);
+      const md = body.match(/(\d+)$/);
+      const digits = md ? md[1] : "";
+      if (!body) { result.error = "Nur eine Ladung ohne Verbindung angegeben."; return result; }
+      if (digits === "") {
+        charge = sign;
+        s = body;
+      } else {
+        /* Mehrdeutig (NH4+ vs. Mg2+ vs. SO42-): Deutung wählen, die ladungsplausibel ist.
+           Reihenfolge: alle Ziffern als Indizes (Ladung ±1), dann letzte Ziffer als Ladung usw. */
+        const letters = body.slice(0, body.length - digits.length);
+        let chosen = null;
+        for (let take = 0; take <= digits.length && !chosen; take++) {
+          const chargeDigits = digits.slice(digits.length - take);
+          const subDigits = digits.slice(0, digits.length - take);
+          const candBody = letters + subDigits;
+          if (!candBody) continue;
+          const elems = parseSubFormulaSafe(candBody);
+          if (!elems) continue;
+          const c = sign * (take === 0 ? 1 : parseInt(chargeDigits, 10));
+          if (isPlausible(elems, c)) chosen = { c, body: candBody };
+        }
+        if (chosen) { charge = chosen.c; s = chosen.body; }
+        else { charge = sign * parseInt(digits, 10); s = letters; }
+      }
+      if (!s) { result.error = "Nur eine Ladung ohne Verbindung angegeben."; return result; }
+    }
+  }
+  result.charge = charge;
+
+  const parts = s.split("·").filter(p => p.length > 0);
+  if (parts.length > 3) { result.error = "Zu viele Hydrat-Bestandteile."; return result; }
+  const totals = {};
+  try {
+    parts.forEach((part, idx) => {
+      let mult = 1, body = part;
+      const mLead = part.match(/^(\d+)(.*)$/);
+      if (mLead) { mult = parseInt(mLead[1], 10); body = mLead[2]; }
+      if (!body) { throw "Leerer Bestandteil in der Formel."; }
+      if (idx > 0) result.hydrated = true;
+      const counts = parseSubFormula(body);
+      for (const el in counts) totals[el] = (totals[el] || 0) + counts[el] * mult;
+    });
+  } catch (e) {
+    if (typeof e === "string") { result.error = e; return result; }
+    throw e;
+  }
+  if (Object.keys(totals).length === 0) { result.error = "Keine Elemente erkannt."; return result; }
+  for (const el in totals) {
+    if (!(el in ATOMIC_MASSES)) { result.error = "Unbekanntes Element: " + el; return result; }
+  }
+  result.ok = true;
+  result.elements = totals;
+  return result;
+}
+
+function parseSubFormulaSafe(s, charge) {
+  try {
+    const elements = parseSubFormula(s);
+    for (const el in elements) { if (!(el in ATOMIC_MASSES)) return null; }
+    return elements;
+  } catch (e) { return null; }
+}
+
+function isPlausible(elements, charge) {
+  const b = checkChargeBalance(elements, charge);
+  return b.applicable === false ? true : b.plausible === true;
+}
+
+function parseSubFormula(s) {
+  const stack = [{}];
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "(" || c === "[") { stack.push({}); i++; continue; }
+    if (c === ")" || c === "]") {
+      if (stack.length === 1) throw "Unausgeglichene Klammer in der Formel.";
+      i++;
+      let numStr = "";
+      while (i < s.length && s[i] >= "0" && s[i] <= "9") { numStr += s[i]; i++; }
+      const n = numStr === "" ? 1 : parseInt(numStr, 10);
+      const grp = stack.pop();
+      const top = stack[stack.length - 1];
+      for (const el in grp) top[el] = (top[el] || 0) + grp[el] * n;
+      continue;
+    }
+    if (/[A-Z]/.test(c)) {
+      let sym = c; i++;
+      while (i < s.length && /[a-z]/.test(s[i])) { sym += s[i]; i++; }
+      let numStr = "";
+      while (i < s.length && s[i] >= "0" && s[i] <= "9") { numStr += s[i]; i++; }
+      const n = numStr === "" ? 1 : parseInt(numStr, 10);
+      const top = stack[stack.length - 1];
+      top[sym] = (top[sym] || 0) + n;
+      continue;
+    }
+    if (c >= "0" && c <= "9") throw "Zahl an unerwarteter Position: „" + s + "“.";
+    throw "Ungültiges Zeichen in der Formel: „" + c + "“.";
+  }
+  if (stack.length > 1) throw "Unausgeglichene Klammer in der Formel.";
+  return stack[0];
+}
+
+function molarMass(elements) {
+  let m = 0;
+  for (const el in elements) {
+    if (!(el in ATOMIC_MASSES)) return null;
+    m += ATOMIC_MASSES[el] * elements[el];
+  }
+  return m;
+}
+
+/* --- Ladungsbilanz / Valenzplausibilität ---------------------- */
+function checkChargeBalance(elements, charge) {
+  const els = Object.keys(elements);
+  if (els.includes("C") && els.every(e => ORGANIC_ELEMENTS.has(e))) {
+    return { applicable: false, reason: "organic" };
+  }
+  if (els.some(e => !(e in OXIDATION_STATES))) {
+    return { applicable: false, reason: "nostate" };
+  }
+  let combos = 1;
+  for (const el of els) combos *= OXIDATION_STATES[el].length;
+  if (combos > 200000) return { applicable: false, reason: "complex" };
+
+  let found = false;
+  const iterate = (idx, acc) => {
+    if (found) return;
+    if (idx === els.length) { if (acc === charge) found = true; return; }
+    for (const st of OXIDATION_STATES[els[idx]]) {
+      iterate(idx + 1, acc + st * elements[els[idx]]);
+      if (found) return;
+    }
+  };
+  iterate(0, 0);
+  if (found) return { applicable: true, plausible: true };
+
+  /* Zweiter Versuch: Peroxid-Sauerstoff (O-Atome gemischt −1/−2),
+     nötig für Persulfate, Percarbonate, Perborate etc.
+     Nur mit „Zentralatom“ (Bildet Oxoanionen), sonst zu freizügig. */
+  const CENTRAL_ATOMS = new Set(["S","C","B","P","N","Cl","Br","I","Cr","Mn","Se","As","Si","Te","W","Mo","V"]);
+  if ("O" in elements && elements.O <= 10 && els.some(e => CENTRAL_ATOMS.has(e))) {
+    const nO = elements.O;
+    const others = els.filter(e => e !== "O");
+    const otherCombos = others.reduce((acc, el) => acc * OXIDATION_STATES[el].length, 1);
+    if (otherCombos * (nO + 1) <= 200000) {
+      const iterateOthers = (idx, acc, target) => {
+        if (found) return;
+        if (idx === others.length) { if (acc === target) found = true; return; }
+        for (const st of OXIDATION_STATES[others[idx]]) {
+          iterateOthers(idx + 1, acc + st * elements[others[idx]], target);
+          if (found) return;
+        }
+      };
+      for (let k = 0; k <= nO && !found; k++) {
+        const oSum = k * (-1) + (nO - k) * (-2);
+        iterateOthers(0, oSum, charge);
+      }
+      if (found) return { applicable: true, plausible: true };
+    }
+  }
+  return { applicable: true, plausible: false };
+}
+
+/* --- Heuristische Klassifizierung (ohne DB-Treffer) ----------- */
+function classifyStructural(elements, charge) {
+  const els = Object.keys(elements);
+  if (els.includes("C") && els.every(e => ORGANIC_ELEMENTS.has(e))) {
+    if (els.includes("N")) return { k: "Amin", t: "Organische Verbindung mit Stickstoff – vermutlich Amin/Stickstoff-Verbindung." };
+    if (els.length === 1 && els[0] === "C") return { k: "Sonstiges", t: "Reiner Kohlenstoff." };
+    return { k: "Sonstiges", t: "Organische Verbindung (Kohlenstoffgerüst)." };
+  }
+  if (charge > 0) return { k: "Kation", t: "Positiv geladenes Ion (Kation)." };
+  if (charge < 0) return { k: "Anion", t: "Negativ geladenes Ion (Anion)." };
+  const metals = ["Na","K","Ca","Mg","Ba","Al","Fe","Cu","Zn","Li","Cs","Sr","Sn","Pb","Ni","Co","Mn","Cr"];
+  if (els.some(e => metals.includes(e))) return { k: "Salz", t: "Anorganische Metallverbindung / Salz." };
+  if (els.includes("H")) {
+    const nonH = els.filter(e => e !== "H");
+    if (nonH.length === 1 && ["Cl","Br","I","F","S","N","P"].includes(nonH[0]))
+      return { k: "Säure", t: "Wasserstoffverbindung mit saurem Wasserstoff (typische Säure)." };
+  }
+  return { k: "Sonstiges", t: "Anorganische Verbindung." };
+}
+
+/* ============================================================
+   TEIL 2: STOFFDATENBANK
+   f = Formel | n = Name | k = Kategorie | ph = typischer pH
+   sys = Reinigungssystem | use = Einsatz | mat = Materialhinweise | warn = Gefahren
+   ============================================================ */
+const DB = [
+  /* ---------- SÄUREN ---------- */
+  { f:"HCl", n:"Salzsäure", k:"Säure", ph:"< 1 (stark sauer)", sys:"Saurer Kreislauf / Beize", use:"Entkalken, Beizen, Zunder- und Betonentfernung", mat:"Greift Stahl, Zink, Aluminium stark an; nur säurefeste Werkstoffe (PTFE, Kunststoff, hochlegierter Stahl mit Inhibitor).", warn:"Ätzend, rauchend; NIEMALS mit Chlor-/Sauerstoffreinigern mischen (Chlorgas!)" },
+  { f:"H2SO4", n:"Schwefelsäure", k:"Säure", ph:"< 1 (stark sauer)", sys:"Saurer Kreislauf", use:"Beizen, Abflauen, Rohrreinigung, Entwässerung von Lösungen", mat:"Verdünnung stark exotherm – Säure ins Wasser, nie umgekehrt; Kunststoff/Edelstahl je nach Konzentration.", warn:"Sehr ätzend, wasserentziehend; mit Chloriden bildet sich Salzsäure" },
+  { f:"HNO3", n:"Salpetersäure", k:"Säure", ph:"< 1 (stark sauer)", sys:"Beizsystem / Passivierung", use:"Beizen und Passivieren von Edelstahl, Nitratentfernung, Glasreinigung (verdünnt)", mat:"Angreifend für viele Metalle und organische Materialien; Edelstahl wird passiviert.", warn:"Starkes Oxidationsmittel! Niemals mit organischen Lösungsmitteln mischen (heftig/explosiv)" },
+  { f:"H3PO4", n:"Phosphorsäure", k:"Säure", ph:"~ 1–2", sys:"Saurer Reiniger / Phosphatierung", use:"Entkalken, Rostentfernung, Kalk im Sanitärbereich", mat:"Milder als HCl; Edelstahl und Kunststoffe meist geeignet.", warn:"Konzentriert ätzend; Phosphate belasten Gewässer" },
+  { f:"HF", n:"Flusssäure", k:"Säure", ph:"< 1 (stark sauer)", sys:"Spezial-Beize (Halbleiter/Glas)", use:"Glasätzen, Silikatabtrag, Halbleiterreinigung", mat:"Greift GLAS und Keramik an; nur PE/PP/PTFE verwenden!", warn:"EXTREM gefährlich (dringt in Haut ein, Knochen toxisch). Nur Fachpersonal, Calciumgluconat-Gel bereithalten!" },
+  { f:"NH2SO3H", n:"Sulfaminsäure", k:"Säure", ph:"~ 1–2", sys:"Saurer Maschinenreiniger", use:"Standard-Entkalker für Geschirrspüler, Kaffeemaschinen, Kühltürme, Zementreste", mat:"Relativ metallfreundlich (mit Inhibitor); Edelstahl und die meisten Kunststoffe geeignet.", warn:"Nicht mit Hypochlorit mischen (Chlorgas!); zerfällt heiß zu Schwefelsäure" },
+  { f:"CH3COOH", n:"Essigsäure", k:"Säure", ph:"~ 2–3", sys:"Milder Sauerreiniger", use:"Kalkentfernung, Geruchsbeseitigung, Lebensmittel-Anlagen, Espressomaschinen", mat:"Edelstahl und Glas geeignet; Dichtungen bei Konzentrat prüfen.", warn:"Eisessig ätzend und brennbar; starker Geruch" },
+  { f:"C2H2O4", n:"Oxalsäure", k:"Säure", ph:"~ 1–2", sys:"Saurer Fleck- und Rostreiniger", use:"Rostflecken, Tinte, Steinreinigung, Zement-/Zementschleier-Entferner", mat:"Auf Marmor/Kalkstein NICHT einsetzbar (Auflösung + Calciumoxalat).", warn:"Giftig, ätzend, nierenschädigend" },
+  { f:"C6H8O7", n:"Citronensäure", k:"Säure", ph:"~ 2–3", sys:"Saurer Entkalker", use:"Universeller, lebensmittelkonformer Entkalker (Wasserkocher, Kaffeemaschinen, Kühlsysteme)", mat:"Edelstahl und Glas geeignet; Kupfer/Messing bei langem Kontakt angreifbar.", warn:"Nicht mit Chlorreiniger mischen; wirkt zugleich als Chelatbildner" },
+  { f:"HCOOH", n:"Ameisensäure", k:"Säure", ph:"~ 2", sys:"Saurer Reiniger", use:"Kalkentferner, Entkalkung in Leder- und Textilveredelung", mat:"Metalle angreifend; Kunststoffe meist geeignet.", warn:"Ätzend, brennbar" },
+  { f:"C3H6O3", n:"Milchsäure", k:"Säure", ph:"~ 2–3", sys:"Milder Sauerreiniger", use:"Lebensmittel- und Sanitärbereich, milder Kalklöser, desodorierend", mat:"Verträglich mit den meisten Oberflächen.", warn:"Geringe Gefahr; bioabbaubar" },
+  { f:"H3BO3", n:"Borsäure", k:"Säure", ph:"~ 5 (sehr schwach)", sys:"Neutraler/schwach saurer Bereich", use:"Puffer, Flammschutz, milde Formulierungen", mat:"Weitgehend verträglich.", warn:"Reproduktionstoxisch (Kategorie 1B, EU) – Einsatz prüfen" },
+  { f:"C4H6O6", n:"Weinsäure", k:"Säure", ph:"~ 2–3", sys:"Saurer Reiniger", use:"Weinstein-Entferner (Weingläser, Fässer, Kaffeemaschinen)", mat:"Weitgehend verträglich.", warn:"Geringe Gefahr" },
+  { f:"C6H12O7", n:"Gluconsäure", k:"Säure", ph:"~ 2–3", sys:"Saurer Chelat-Reiniger", use:"Mild, komplexiert Ca/Fe; Flaschen- und Anlagenreinigung", mat:"Metallfreundlich, korrosionsarm.", warn:"Kaum gefährlich" },
+  { f:"HClO4", n:"Perchlorsäure", k:"Säure", ph:"< 1 (stark sauer)", sys:"Speziallabor", use:"Analyse, Probenaufschluss; NICHT für klassische Reinigung", mat:"Ungeeignet für Standardanlagen; bildet mit Organik explosives Material!", warn:"EXTREM: mit organischen Stoffen entstehen explosionsfähige Perchlorate; eigener Laborbereich nötig" },
+  { f:"C2H4O3", n:"Peressigsäure", k:"Säure", ph:"~ 2–4", sys:"Desinfektionsschritt (kalt)", use:"Desinfektion in CIP-Anlagen (Milch, Brauerei, Medizin); gegen Biofilm", mat:"Edelstahl und gängige Dichtungen meist geeignet; Korrosion bei langem Kontakt.", warn:"Oxidierend, ätzend, flüchtig; nicht mit Chlor oder organischen Stoffen mischen" },
+
+  /* ---------- BASEN / LAUGEN ---------- */
+  { f:"NaOH", n:"Natriumhydroxid (Natronlauge)", k:"Base", ph:"~ 13–14", sys:"Alkalischer CIP-Reiniger", use:"Kernbestandteil alkalischer Reiniger: Fett, Eiweiß, Verkohlung; Brauerei-, Molkerei- und Tankreinigung", mat:"Greift Aluminium, Zink, Messing und Glas (langlebig) an; Edelstahl und viele Kunststoffe geeignet.", warn:"Sehr ätzend; exotherme Neutralisation mit Säuren" },
+  { f:"KOH", n:"Kaliumhydroxid (Kalilauge)", k:"Base", ph:"~ 13–14", sys:"Alkalischer CIP-Reiniger", use:"Wie NaOH, besser wasserlöslich, oft in Flüssigreinigern", mat:"Wie NaOH (Aluminium/Zink gefährdet).", warn:"Sehr ätzend" },
+  { f:"Ca(OH)2", n:"Calciumhydroxid (Kalkwasser/Löschkalk)", k:"Base", ph:"~ 12–12,5 (gesättigt)", sys:"Mäßig alkalisch", use:"Wasserbehandlung, Desinfektionsformulierungen (Kalkmilch), Mauersanierung", mat:"Verträglich mit mineralischen Oberflächen; Aluminium angreifbar.", warn:"Ätzend als Trockenstoff" },
+  { f:"Mg(OH)2", n:"Magnesiumhydroxid", k:"Base", ph:"~ 9–10,5", sys:"Schwach alkalisch", use:"Mild-alkalischer Reiniger, Abwasserbehandlung", mat:"Sehr metallfreundlich.", warn:"Reizend, geringe Gefahr" },
+  { f:"NH3", n:"Ammoniak (Lösung: Salmiakgeist)", k:"Base", ph:"~ 11 (verdünnt)", sys:"Alkalischer Glas- und Fettlöser", use:"Glasreinigung, Fettlöser, Kupfer-/Messingpolitur; flüchtig (kein Nachspülen nötig)", mat:"Kupfer/Messing: Spannungsrisskorrosion möglich; Glas ideal.", warn:"Reizend; NIEMALS mit Chlorreiniger mischen (giftige Chlorkamine!)" },
+  { f:"NH4OH", n:"Ammoniumhydroxid (wässriges Ammoniak)", k:"Base", ph:"~ 11", sys:"Alkalischer Glasreiniger", use:"Gleiche Wirkung wie NH3 (alternative Schreibweise)", mat:"Wie NH3.", warn:"Wie NH3" },
+  { f:"Na2CO3", n:"Natriumcarbonat (Soda)", k:"Base", ph:"~ 11,5", sys:"Mäßig alkalischer Reiniger", use:"Fett- und Öllöser, Waschmittel-Bestandteil, Textil- und Bodenreinigung", mat:"Verträglich mit den meisten Oberflächen; Aluminium längerfristig prüfen.", warn:"Reizend; mit Säure → CO₂ (Schaum, Druck!)" },
+  { f:"NaHCO3", n:"Natriumhydrogencarbonat (Natron)", k:"Base", ph:"~ 8,3", sys:"Schwach alkalisch / neutral", use:"Mildreiniger im Lebensmittelbereich, Geruchsbinder", mat:"Extrem verträglich.", warn:"Praktisch ungefährlich" },
+  { f:"K2CO3", n:"Kaliumcarbonat (Pottasche)", k:"Base", ph:"~ 11,5", sys:"Mäßig alkalisch", use:"Flüssigwaschmittel, Glas- und Sprühreiniger", mat:"Wie Soda.", warn:"Reizend" },
+  { f:"Na2SiO3", n:"Natriumsilikat (Wasserglas)", k:"Base", ph:"~ 12–13", sys:"Alkalischer Maschinenreiniger", use:"Korrosionsinhibitor in alkalischen Reinigern (schützt Aluminium), Dispergiermittel", mat:"Schützt Aluminium und Zink in alkalischen Mischungen.", warn:"Reizend; verkrustet beim Eintrocknen" },
+  { f:"Na3PO4", n:"Trinatriumphosphat (TSP)", k:"Base", ph:"~ 12", sys:"Stark alkalisch", use:"Industrie-Entfetter, Tank- und Bodenreiniger", mat:"Wie Lauge; Phosphat-Gewässerproblem.", warn:"Ätzend; Phosphateinsatz rechtlich eingeschränkt" },
+  { f:"Na2HPO4", n:"Dinatriumhydrogenphosphat", k:"Base", ph:"~ 9 (schwach alk.)", sys:"Schwach alkalisch / Puffer", use:"Pufferreiniger, Enzymreiniger-Komponente", mat:"Verträglich.", warn:"Geringe Gefahr" },
+  { f:"NaH2PO4", n:"Natriumdihydrogenphosphat", k:"Salz", ph:"~ 4,5 (schwach sauer)", sys:"Schwach sauer / Puffer", use:"Puffersubstanz in Reinigern und Enzymprodukten", mat:"Verträglich.", warn:"Geringe Gefahr" },
+  { f:"Na2B4O7", n:"Borax (Natriumtetraborat)", k:"Base", ph:"~ 9,2", sys:"Schwach alkalisch", use:"Multireiniger, Textilreinigung, Korrosionsschutz-Zusatz", mat:"Verträglich.", warn:"Reproduktionstoxisch – in Verbraucherprodukten in der EU eingeschränkt" },
+
+  /* ---------- AMINE ---------- */
+  { f:"C2H7NO", n:"Monoethanolamin (MEA)", k:"Amin", ph:"~ 11–12", sys:"Alkalischer Metallreiniger", use:"Bindet CO₂ und Säuren, alkalischer Entfetter, Emulgator-Baustein, Gaswäsche", mat:"Kupfer/Messing korrosionsfördernd; Lacke werden weich.", warn:"Ätzend, reizend" },
+  { f:"C4H11NO2", n:"Diethanolamin (DEA)", k:"Amin", ph:"~ 10–11", sys:"Alkalischer Metallreiniger", use:"Älterer Standard in Reinigern, Gaswäsche (H₂S/CO₂)", mat:"Wie MEA.", warn:"Reizend; mit Nitriten können sich krebserregende Nitrosamine bilden" },
+  { f:"C6H15NO3", n:"Triethanolamin (TEA)", k:"Amin", ph:"~ 10", sys:"Schwach alkalischer Reiniger", use:"Korrosionsschutz in wassergemischten Kühlschmierstoffen, metallfreundlicher alkalischer Reiniger, Emulgator", mat:"Metallfreundlich; gut mit Tensiden kombinierbar.", warn:"Reizend; Nitrosamin-Potenzial (NDELA)" },
+  { f:"C3H9NO", n:"Monoisopropanolamin (MIPA)", k:"Amin", ph:"~ 11", sys:"Alkalischer Metallreiniger", use:"CO₂-Bindung, alkalischer Sprühreiniger; flüchtiger als TEA", mat:"Wie MEA.", warn:"Ätzend/reizend" },
+  { f:"C4H11NO", n:"2-Amino-2-methyl-1-propanol (AMP)", k:"Amin", ph:"~ 11", sys:"Schwach alkalische/neutrale Reiniger", use:"Aminpuffer, pH-Stabilisator, moderner DEA/TEA-Ersatz, Entfetter", mat:"Metallfreundlich.", warn:"Reizend" },
+  { f:"C4H9NO", n:"Morpholin", k:"Amin", ph:"~ 8–9", sys:"Neutral/leicht alkalisch – Kondensatschutz", use:"Korrosionsinhibitor in Dampfkreisläufen, pH-Korrektur im Kondensat, Lösungsmittel", mat:"Schützt Kondensatleitungen aus Edelstahl und Kupfer.", warn:"Reizend, flüchtig" },
+  { f:"C6H13N", n:"Cyclohexylamin", k:"Amin", ph:"~ 10–11", sys:"Dampf/Kondensat-Inhibitor", use:"Neutralisationsamin für Dampfsysteme (verteilt sich gut), Korrosionsschutz", mat:"Kondensatleitungen.", warn:"Ätzend, brennbar" },
+  { f:"C2H8N2", n:"Ethylendiamin (EDA)", k:"Amin", ph:"~ 11–12", sys:"Spezialreiniger / Chelatbildung", use:"Basische Komponente von EDTA-Chelaten, Epoxid-Härter, Metallkomplexierung", mat:"Wie starke Base.", warn:"Ätzend, sensibilisierend (Allergiegefahr!)" },
+  { f:"C4H13N3", n:"Diethylentriamin (DETA)", k:"Amin", ph:"~ 11–12", sys:"Spezial / Inhibitor", use:"Chelatbildner, Härter, Kondensat-Korrosionsschutz", mat:"Wie starke Base.", warn:"Ätzend, sensibilisierend" },
+  { f:"C6H15N", n:"Triethylamin", k:"Amin", ph:"~ 11 (flüchtig)", sys:"Lösungsmittel-Hilfsmittel", use:"Katalysator, Neutralisationsmittel, Entfetter-Zusatz", mat:"Flüchtig – Dämpfe beachten.", warn:"Sehr brennbar, reizend, Geruchsbelastung" },
+  { f:"C4H11N", n:"Diethylamin", k:"Amin", ph:"~ 11 (flüchtig)", sys:"Lösungsmittel-Hilfsmittel", use:"Extraktion, Katalysator, Gaswäsche", mat:"Flüchtig.", warn:"Extrem brennbar, reizend" },
+  { f:"C6H12N4", n:"Hexamethylentetramin (Urotropin)", k:"Amin", ph:"~ 8 (schwach alkalisch)", sys:"Säurebad-Inhibitor", use:"Beiz-Inhibitor (schützt Stahl in Salzsäure), Desinfektion", mat:"Reduziert den Säureangriff auf Stahl stark.", warn:"Reizend; kann Formaldehyd freisetzen" },
+  { f:"C7H9N", n:"Benzylamin", k:"Amin", ph:"~ 10", sys:"Spezialchemie", use:"Zwischenprodukt, Korrosionsinhibitor", mat:"Wie Amine üblich.", warn:"Ätzend, reizend" },
+  { f:"C6H7N", n:"Anilin", k:"Amin", ph:"~ 8–9", sys:"Inhibitor (historisch)", use:"Inhibitoren, Farbstoffe, Gummi – kaum noch Reinigung", mat:"Fördert Kupferkorrosion.", warn:"TOXISCH (Methämoglobinbildung), krebserregend (Kategorie 1B!) – meiden" },
+  { f:"C4H12N2O", n:"Aminoethylethanolamin (AEEA)", k:"Amin", ph:"~ 11–12", sys:"Spezialreiniger", use:"Chelat-/Dispergier-Zusatz, Härter, Inhibitor", mat:"Wie Amine.", warn:"Ätzend, sensibilisierend" },
+
+  /* ---------- CHELATBILDER ---------- */
+  { f:"C10H16N2O8", n:"EDTA (Ethylendiamintetraessigsäure)", k:"Chelatbildner", ph:"~ 2 (Säure) / neutral als Salz", sys:"Alle pH-Bereiche", use:"Bindet Ca/Mg/Fe – verstärkt jede Reinigung, verhindert Kalk- und Seifenreste", mat:"Metallfreundlich.", warn:"Schwer abbaubar – Einsatzmenge beachten (Gewässer)" },
+  { f:"C10H14N2Na2O8", n:"EDTA-Dinatriumsalz", k:"Chelatbildner", ph:"~ 4–5", sys:"Neutraler Reiniger", use:"Handelsübliche EDTA-Form (Komplexon II)", mat:"Verträglich.", warn:"Geringe Gefahr" },
+  { f:"C6H5Na3O7", n:"Trinatriumcitrat (Natriumcitrat)", k:"Chelatbildner", ph:"~ 8", sys:"Neutral/leicht alkalisch", use:"Biologisch abbaubarer Chelatbildner (Citrat), Wasserenthärter", mat:"Sehr verträglich.", warn:"Praktisch ungefährlich" },
+  { f:"C6H11NaO7", n:"Natriumgluconat", k:"Chelatbildner", ph:"~ 7–9", sys:"Alkalisch & neutral", use:"Beste Chelatwirkung im ALKALISCHEN – Fe/Ca-Binder in Laugen", mat:"Korrosionsarm.", warn:"Praktisch ungefährlich, bioabbaubar" },
+  { f:"C6H9NO6", n:"NTA (Nitrilotriessigsäure)", k:"Chelatbildner", ph:"~ 2 / Salz neutral", sys:"Industriereiniger", use:"Kostengünstiger EDTA-Ersatz, gut abbaubar", mat:"Verträglich.", warn:"Krebserregend in hoher Dosis – Einsatzkontext beachten" },
+
+  /* ---------- OXIDATIONSMITTEL ---------- */
+  { f:"H2O2", n:"Wasserstoffperoxid", k:"Oxidationsmittel", ph:"~ 4–6 (leicht sauer)", sys:"Desinfektionsschritt", use:"Desinfektion (CIP, Medizin, Wasser), Biofilm, Farb- und Geruchsentfernung; zersetzt sich zu Wasser + Sauerstoff", mat:"Konzentriert: Kupfer, Messing, Gummi; Edelstahl bei langer Einwirkung; bevorzugt reines Wasser umleiten.", warn:"Oxidierend; Katalysatoren (Metalle, Organik) → heftige Zersetzung! Nicht mit Chlor mischen" },
+  { f:"NaOCl", n:"Natriumhypochlorit (Chlorbleichlauge)", k:"Oxidationsmittel", ph:"~ 11–13 (stabilisiert)", sys:"Desinfektion / Bleiche", use:"Desinfektion, Bleichen, Biofilm, Gerüche; Schwimmbad- und Lebensmittel-CIP", mat:"Korrosiv für Edelstahl bei hohem aktivem Chlor; Kunststoffe geeignet. Verkalkte Flächen vorher entkalken.", warn:"NIEMALS mit Säure → Chlorgas (Cl₂)! NIEMALS mit Ammoniak/Aminen → Chlorkamine!" },
+  { f:"Ca(OCl)2", n:"Calciumhypochlorit (Chlorkalk-Granulat)", k:"Oxidationsmittel", ph:"~ 11", sys:"Desinfektion (Granulat)", use:"Pool-Shock, Trinkwasser, Feststoff-Vorteil", mat:"Wie NaOCl.", warn:"Stark oxidierend, brandfördernd; mit Säure/Ammoniak gleich gefährlich" },
+  { f:"NaClO2", n:"Natriumchlorit", k:"Oxidationsmittel", ph:"~ 9–11", sys:"ClO₂-Generator / Desinfektion", use:"ClO₂-Erzeugung (mit Säure) für Trinkwasser- und CIP-Desinfektion; Papierbleiche", mat:"Wie Hypochlorit.", warn:"+ Säure → Chlordioxid-GAS; als Feststoff brandfördernd!" },
+  { f:"ClO2", n:"Chlordioxid", k:"Oxidationsmittel", ph:"n/a (Gas/Lösung)", sys:"Desinfektion (Gas/Lösung)", use:"Alternative zu Hypochlorit (weniger Chlorkamine), Biofilm, Legionellen", mat:"Edelstahl kurzzeitig geeignet; Elastomere werden angegriffen.", warn:"Gas! Explosiv bei hoher Konzentration in Luft; nur kontrolliert generieren" },
+  { f:"O3", n:"Ozon", k:"Oxidationsmittel", ph:"n/a (Gas)", sys:"Desinfektion (ozoniertes Wasser)", use:"Flaschenwasch- und CIP-Desinfektion ohne Chemikalienreste; Gerüche", mat:"Gummi/Dichtungen verspröden; Edelstahl geeignet.", warn:"Toxisches Gas; Anlagen brauchen Absicherung" },
+  { f:"KMnO4", n:"Kaliumpermanganat", k:"Oxidationsmittel", ph:"~ 7 (neutral)", sys:"Spezial-Oxidation", use:"Desinfektion (historisch), Eisen-/Manganfällung, Geruchsoxidation in Wasserwerken", mat:"Färbt/verbrennt organische Oberflächen.", warn:"Mit Glycerin/Glycol → SELBSTENTZÜNDUNG; brandfördernd" },
+  { f:"K2S2O8", n:"Kaliumperoxodisulfat", k:"Oxidationsmittel", ph:"~ 5 (leicht sauer)", sys:"Spezial-Oxidation", use:"AOP (Radikalbildner mit Wärme), Laborbecherreinigung als Chromat-Ersatz", mat:"Wie H₂O₂.", warn:"Brandfördernd; sensibilisierend" },
+  { f:"C2H6O12Na4", n:"Natriumpercarbonat (Oxi-Pulver)", k:"Oxidationsmittel", ph:"~ 10–11 (in Lösung)", sys:"Sauerstoff-Bleiche", use:"Flecken- und Oxidationspulver, Geschirrspüler- und Maschinenpulver, Biofilm", mat:"Wie Soda + H₂O₂-Wirkung; kein Aluminium!", warn:"In Wasser → H₂O₂ + Soda; nicht mit Säure mischen" },
+  { f:"NaBO3", n:"Natriumperborat", k:"Oxidationsmittel", ph:"~ 10", sys:"Sauerstoff-Bleiche (Pulver)", use:"Klassische Bleiche in Wasch- und Spülmitteln", mat:"Wie Percarbonat.", warn:"Bor: reproduktionstoxischer Verdacht; brandfördernd" },
+  { f:"K2Cr2O7", n:"Kaliumdichromat", k:"Oxidationsmittel", ph:"~ 4 (saure Lösung)", sys:"VERALTET: Chrom-Schwefelsäure-Beize", use:"Früher Laborbecherreinigung – HEUTE VERBOTEN/ERSETZT", mat:"Chrom(VI) greift Dichtungen an.", warn:"KREBSERREGEND (Kategorie 1A!), umweltgefährlich – meiden/ersetzen" },
+  { f:"CuSO4", n:"Kupfersulfat (wasserfrei)", k:"Salz", ph:"~ 4 (leicht sauer)", sys:"Wasserbehandlung / Algizid", use:"Algenbekämpfung, Kupferquelle; KEIN Reinigungsmittel – Kupferablagerungen in Anlagen!", mat:"Kupfer korrodiert Edelstahl und Aluminium-Anlagen; nicht in CIP-Kreisläufe dosieren.", warn:"Umweltgefährlich (wasserorganisch toxisch)" },
+  { f:"CuSO4·5H2O", n:"Kupfersulfat-Pentahydrat (Kupfervitriol)", k:"Salz", ph:"~ 4 (leicht sauer)", sys:"Wasserbehandlung / Algizid", use:"Handelsform des Kupfersulfats; Algizid, Galvanik – kein Reinigungsmittel", mat:"Wie CuSO4.", warn:"Ätzend (Feststoff), umweltgefährlich" },
+
+  /* ---------- REDUKTIONSMITTEL / INHIBITOREN ---------- */
+  { f:"Na2SO3", n:"Natriumsulfit", k:"Reduktionsmittel", ph:"~ 9", sys:"Sauerstoffbinder", use:"O₂-Entzug in Kesselspeisewasser, Neutralisieren von Oxidationsmitteln", mat:"Verträglich.", warn:"Reizend; mit Säure SO₂-Freisetzung" },
+  { f:"NaHSO3", n:"Natriumhydrogensulfit", k:"Reduktionsmittel", ph:"~ 4–5", sys:"Reduktions-Spülung", use:"Chlor-Neutralisierung nach Bleiche, Entfärben", mat:"Verträglich.", warn:"Reizend; SO₂-Geruch, Freisetzung mit Säure" },
+  { f:"Na2S2O3", n:"Natriumthiosulfat", k:"Reduktionsmittel", ph:"~ 7–8", sys:"Neutralisation", use:"Chlor-/Jod-Neutralisator (Standard!), Halogenreste entfernen", mat:"Verträglich.", warn:"Geringe Gefahr; mit Säure SO₂ + Schwefelabscheidung" },
+  { f:"Na2S2O4", n:"Natriumdithionit", k:"Reduktionsmittel", ph:"~ 8 (alkalisch gelöst)", sys:"Reduktionsbleiche", use:"Indigo-Bleiche, Textil- und Fleckenentfernung, Fe(III) → Fe(II)", mat:"Verträglich.", warn:"Zersetzt sich unter Hitze; SO₂ mit Säure" },
+  { f:"C6H8O6", n:"Ascorbinsäure (Vitamin C)", k:"Reduktionsmittel", ph:"~ 3", sys:"Neutralisation (mild)", use:"Chlor-Neutralisierung, Antioxidans, Entfärben", mat:"Sehr verträglich.", warn:"Praktisch ungefährlich" },
+  { f:"N2H4", n:"Hydrazin", k:"Reduktionsmittel", ph:"~ 10–11", sys:"Kesselwasser-Konditionierung", use:"Sauerstoffbinder in Hochdruckkesseln (klassisch)", mat:"Korrosionsschutz für Kesselsysteme.", warn:"KREBSERREGEND (1B), sehr toxisch – weitgehend ersetzt" },
+  { f:"CH4N2S", n:"Thioharnstoff", k:"Reduktionsmittel", ph:"~ 7", sys:"Beiz-Inhibitor / Reduktion", use:"Beizinhibitoren, Silberpolitur (entfernt Sulfid)", mat:"Metallfreundlich als Inhibitor.", warn:"Krebserregend (Kategorie 2) – begrenzen" },
+  { f:"NaNO2", n:"Natriumnitrit", k:"Inhibitor", ph:"~ 8–9", sys:"Korrosionsschutz im System", use:"Kühlschmierstoff- und Heizwasser-Inhibitor, Passivierung von Stahl", mat:"Schützt Stahl; mit Aminen → NITROSAMINE (krebserregend)!", warn:"Krebserregend (Kategorie 1B); niemals mit Aminen kombinieren" },
+
+  /* ---------- LÖSUNGSMITTEL ---------- */
+  { f:"H2O", n:"Wasser (deionisiert)", k:"Lösungsmittel", ph:"~ 7 (5,5 mit CO₂)", sys:"Träger / Spülung", use:"Universelles Lösungsmittel, letzte Spülung; DI-Wasser verhindert Kalkflecken", mat:"DI-Wasser korrodiert unedle Metalle (aggressiv!), Edelstahl geeignet.", warn:"Ungefährlich; Leitfähigkeit beachten" },
+  { f:"C3H8O", n:"Isopropanol (IPA)", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittelreinigung", use:"Fettlöser: Elektronik-, Glas- und Präzisionsreinigung; verdunstet rückstandsfrei", mat:"Verträglich mit fast allen Materialien; Kunststoffe prüfen (PS, Acryl!).", warn:"Brennbar (Flammpunkt −11 °C) – Explosionsschutz beachten" },
+  { f:"C2H6O", n:"Ethanol", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittel- und Desinfektionsbasis", use:"Desinfektion (70–80 %), Glas- und Präzisionsreiniger, Trägerstoff", mat:"Wie IPA.", warn:"Brennbar (Flammpunkt ~ 13 °C)" },
+  { f:"C3H6O", n:"Aceton", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittelreinigung", use:"Fett-, Harz- und Kleberlöser, Entfettung vor Verklebung", mat:"GREIFT viele Kunststoffe an (PS, PC, PMMA, Lacke!) – Verträglichkeit prüfen!", warn:"Extrem brennbar (Flammpunkt −20 °C); H₂O₂ + Aceton → explosive Peroxide!" },
+  { f:"CH4O", n:"Methanol", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittelreinigung", use:"Industrielles Lösungsmittel, Extraktion", mat:"Wie IPA.", warn:"TOXISCH (schädigt Sehnerv und Nervensystem) – meiden, wo möglich" },
+  { f:"C4H8O", n:"Methylethylketon (MEK)", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittelreinigung", use:"Starker Kleber- und Fettlöser", mat:"Viele Kunststoffe werden angegriffen.", warn:"Extrem brennbar, reizend" },
+  { f:"C6H14", n:"n-Hexan", k:"Lösungsmittel", ph:"neutral", sys:"Nichtwässrige Entfettung", use:"Fett- und Öl-Extraktion, Industrie-Entfettung", mat:"Kunststoffe meist geeignet; entfernt Schmierstoffe vollständig.", warn:"Extrem brennbar; NERVENGIFTIG (n-Hexan!) – Ersatz: Heptan" },
+  { f:"C7H16", n:"n-Heptan", k:"Lösungsmittel", ph:"neutral", sys:"Nichtwässrige Entfettung", use:"Toxikologisch bessere Hexan-Alternative, Prüf- und Reinigungsmittel", mat:"Wie Hexan.", warn:"Extrem brennbar (Flammpunkt −4 °C)" },
+  { f:"C7H8", n:"Toluol", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittelreinigung", use:"Farb-, Harz- und Teerlöser", mat:"Schädigt Lacke und Dichtungen.", warn:"Brennbar, reproduktionstoxisch (Kategorie 1B!) – meiden" },
+  { f:"C8H10", n:"Xylol (Isomere)", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittelreinigung", use:"Farb-, Teer- und Harzlöser", mat:"Dichtungen/Lacke prüfen.", warn:"Brennbar, reizend" },
+  { f:"CH2Cl2", n:"Dichlormethan", k:"Lösungsmittel", ph:"neutral", sys:"Spezial-Abbeizer", use:"Farbentferner, Harz-/Lack-Abbeizer", mat:"Viele Kunststoffe werden angelöst; Metalle geeignet.", warn:"KREBSERREGEND (1B) – in Verbraucherprodukten EU-weit verboten" },
+  { f:"C4H8O2", n:"Ethylacetat", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittelreinigung", use:"Druckfarben- und Lacklöser, Extraktion", mat:"Kunststoffe prüfen.", warn:"Leicht entzündlich" },
+  { f:"C4H8O", n:"Tetrahydrofuran (THF)", k:"Lösungsmittel", ph:"neutral", sys:"Spezialreinigung", use:"PVC-Kleber, Polymerlöser", mat:"PVC wird angelöst!", warn:"Extrem brennbar; bei Lagerung bilden sich explosive Peroxide!" },
+  { f:"C2H3N", n:"Acetonitril", k:"Lösungsmittel", ph:"neutral", sys:"Labor (HPLC)", use:"HPLC-Laufmittel, Laborbecherreinigung", mat:"Metalle geeignet; Kunststoffe prüfen.", warn:"Leicht entzündlich, toxisch" },
+  { f:"C2H6OS", n:"Dimethylsulfoxid (DMSO)", k:"Lösungsmittel", ph:"neutral", sys:"Labor-Spezial", use:"Extraktions- und Lösungsmittel", mat:"Transportiert Stoffe durch die Haut!", warn:"Hautdurchgängig – trägt gelöste Schadstoffe mit in den Körper!" },
+  { f:"C3H7NO", n:"Dimethylformamid (DMF)", k:"Lösungsmittel", ph:"neutral", sys:"Spezial-Polymer", use:"Polymer- und Textillösung", mat:"Metalle geeignet.", warn:"Reproduktionstoxisch (1B) – meiden" },
+  { f:"C5H9NO", n:"N-Methyl-2-pyrrolidon (NMP)", k:"Lösungsmittel", ph:"neutral", sys:"Spezial-Abbeizer", use:"Photoresist- und Lack-Abbeizer, Batterierecycling", mat:"Metalle geeignet.", warn:"Reproduktionstoxisch (1B) – ersetzen" },
+  { f:"C6H14O2", n:"2-Butoxyethanol (Butylglycol)", k:"Lösungsmittel", ph:"neutral", sys:"Universalreiniger-Basis", use:"Kern von Glas- und Universalreinigern: fettlösend, wasserlöslich, verzögerte Verdunstung", mat:"Dichtungen/Lacke bei Konzentrat prüfen.", warn:"Reizend; schädlich bei Hautkontakt/Inhalation" },
+  { f:"C3H8O2", n:"1,2-Propylenglycol", k:"Lösungsmittel", ph:"neutral", sys:"Frostschutz / Träger", use:"Frostschutzmittel (lebensmittelkonform), Träger in Desinfektionsmitteln", mat:"Verträglich.", warn:"Praktisch ungefährlich" },
+  { f:"C2H6O2", n:"Ethylenglycol", k:"Lösungsmittel", ph:"neutral", sys:"Frostschutz (klassisch)", use:"Kühlsystem-Frostschutz, Kühlschmierstoff-Basis", mat:"Korrosionsinhibitoren nötig!", warn:"TOXISCH (nierenschädigend) – Verschüttetes sofort beseitigen" },
+  { f:"C3H8O3", n:"Glycerin", k:"Lösungsmittel", ph:"neutral", sys:"Feuchthaltemittel", use:"Feuchthalter in Tüchern, Trägerstoff, Gleitmittel", mat:"Verträglich.", warn:"Ungefährlich; mit KMnO4 → Selbstentzündung!" },
+
+  /* ---------- DESINFEKTIONS-WIRKSTOFFE ---------- */
+  { f:"CH2O", n:"Formaldehyd (Lösung: Formalin)", k:"Sonstiges", ph:"neutral–leicht sauer", sys:"Desinfektion (historisch)", use:"Desinfektion, Konservierung – heute stark eingeschränkt", mat:"Metalle geeignet; Gummi altert.", warn:"KREBSERREGEND (1B), sensibilisierend; in EU-Verbraucherprodukten stark limitiert" },
+  { f:"C5H8O2", n:"Glutaraldehyd", k:"Sonstiges", ph:"~ 3–8 (je Formulierung)", sys:"Desinfektion (Instrumente)", use:"Hoch-Level-Desinfektion von Medizininstrumenten", mat:"Instrumentenfreundlich (Edelstahl).", warn:"Sensibilisierend (Atemwege!), reizend; nur nach Vorschrift entsorgen" },
+  { f:"C22H40ClN", n:"Benzalkoniumchlorid (QAC)", k:"Sonstiges", ph:"~ 7–9", sys:"Desinfektion + Tensid", use:"Flächendesinfektion (quaternäres Ammonium), Biofilm-Hemmung", mat:"Kunststoffverträglich; Rückstände beachten.", warn:"Sensibilisierend; toxisch für Wasserorganismen; mit Aniontensid nicht kombinieren (Ausfällung!)" },
+
+  /* ---------- TENSIDE ---------- */
+  { f:"C12H25NaO4S", n:"Natriumdodecylsulfat (SDS)", k:"Tensid", ph:"~ 7–8", sys:"Tensid-Zusatz", use:"Anionisches Standard-Tensid: Fett- und Schmutzträger, Schaum", mat:"Verträglich.", warn:"Reizend (Haut/Augen); mit QAC nicht kombinieren (Ausfällung)" },
+  { f:"C18H29NaO3S", n:"Lineares Alkylbenzolsulfonat (LAS)", k:"Tensid", ph:"~ 7–8", sys:"Tensid-Basis", use:"Kostengünstiges anionisches Haushalts- und Industrietensid", mat:"Verträglich.", warn:"Reizend" },
+  { f:"C14H30O2", n:"Fettalkoholethoxylat (nichtionisch, Beispiel)", k:"Tensid", ph:"neutral", sys:"Tensid-Basis", use:"Nichtionisches Standard-Tensid: sehr gute Fettauflösung, niedriger Schaum (ideal für CIP!)", mat:"Verträglich.", warn:"Kaum gefährlich" },
+  { f:"C16H33O2Na", n:"Natriumpalmitat (Seife)", k:"Tensid", ph:"~ 9–10", sys:"Klassische Seifenreinigung", use:"Anionische Seife; bei hartem Wasser → KALKSEIFE (Beläge!)", mat:"Kalkseifen-Rückstände auf Anlagen; weiches Wasser nötig.", warn:"Kaum gefährlich; mit Säure nicht kombinierbar (Ausfällung)" },
+  { f:"C14H31NO", n:"Aminoxid (z. B. Dodecyldimethylaminoxid)", k:"Tensid", ph:"~ 7–9", sys:"Tensid-Zusatz", use:"Schaumstabilisator, Verdicker, milder Reinigungsschub", mat:"Verträglich.", warn:"Kaum gefährlich" },
+
+  /* ---------- ENZYM (Namenssuche, ohne Summenformel) ---------- */
+  { f:null, n:"Protease (Enzym)", k:"Enzym", ph:"~ 7–10 (Optimum)", sys:"Enzymreinigung", use:"Eiweißlöser: Blut, Milch, Lebensmittelreste; schonend bei niedriger Temperatur", mat:"Extrem materialfreundlich.", warn:"Sensibilisierend (Aerosol!); Temperatur < 60 °C, pH-Fenster beachten" },
+  { f:null, n:"Amylase (Enzym)", k:"Enzym", ph:"~ 6–9", sys:"Enzymreinigung", use:"Stärke- und Kohlenhydratreste (Geschirr, Medizin)", mat:"Extrem materialfreundlich.", warn:"Sensibilisierend" },
+  { f:null, n:"Lipase (Enzym)", k:"Enzym", ph:"~ 7–10", sys:"Enzymreinigung", use:"Fette und Öle (Geschirr, Endoskopie, Fettabscheider)", mat:"Extrem materialfreundlich.", warn:"Sensibilisierend" },
+  { f:null, n:"Cellulase (Enzym)", k:"Enzym", ph:"~ 5–8", sys:"Textil-/Spezialreinigung", use:"Fussel- und Pilling-Entfernung, Biofilm-Support", mat:"Materialschonend.", warn:"Sensibilisierend" },
+
+  /* ---------- WEITERE RELEVANTE STOFFE ---------- */
+  { f:"NaCl", n:"Natriumchlorid (Kochsalz)", k:"Salz", ph:"~ 7 (neutral)", sys:"Neutral / Regeneration", use:"Ionenaustauscher-Regeneration (Enthärtung!), Spülwasser", mat:"Chlorid korrodiert Edelstahl (bei hohen Gehalten!) und Metalle – spülen!", warn:"Ungefährlich als Stoff, aber KORROSIV in Anlagen" },
+  { f:"CaCl2", n:"Calciumchlorid", k:"Salz", ph:"~ 7–8", sys:"Feuchteregler", use:"Entfeuchter, Staubbinden, Tauwasser; löst sich exotherm", mat:"Chlorid → Korrosion!", warn:"Reizend; exotherme Auflösung" },
+  { f:"MgCl2", n:"Magnesiumchlorid", k:"Salz", ph:"~ 7", sys:"Wasserbehandlung", use:"Magnesiumquelle, Staubbindemittel", mat:"Chlorid → Korrosion.", warn:"Reizend" },
+  { f:"NaNO3", n:"Natriumnitrat", k:"Salz", ph:"~ 7", sys:"Neutral", use:"Inhibitor-Zusatz, Düngemittel", mat:"Verträglich.", warn:"Brandfördernd bei großen Mengen" },
+  { f:"Na2SO4", n:"Natriumsulfat", k:"Salz", ph:"~ 7", sys:"Neutral / Reststoff", use:"Füllstoff in Pulvern, Prozessrest", mat:"Verträglich.", warn:"Ungefährlich" },
+  { f:"NaF", n:"Natriumfluorid", k:"Salz", ph:"~ 7–8", sys:"Spezial (Beizen)", use:"Fluorid-Quelle für Beizen", mat:"Greift Glas/Silizium an.", warn:"TOXISCH – meiden" },
+  { f:"KCN", n:"Kaliumcyanid", k:"Salz", ph:"~ 11 (Hydrolyse)", sys:"VERALTET: Galvanik", use:"Galvanikbäder (historisch) – streng reguliert", mat:"Greift viele Metalle an.", warn:"EXTREM TOXISCH! + Säure → Blausäure-Gas (HCN)! Kontaktverbot" },
+  { f:"CaCO3", n:"Calciumcarbonat (Kalk)", k:"Salz", ph:"~ 9 (Suspension)", sys:"Ablagerung (das Schadensbild!)", use:"KEIN Reinigungsmittel – das ist die KALKABLAGE, die man entfernt", mat:"Verstopft Leitungen und Wärmetauscher; mit Säure → CO₂.", warn:"Schaum/Überdruck bei Säurekontakt in Rohren!" },
+  { f:"Na2O", n:"Natriumoxid", k:"Base", ph:"(reagiert zu NaOH)", sys:"n/a (technisch)", use:"Glas- und Keramik-Bestandteil; wird in Wasser sofort zu NaOH", mat:"Wird zu Natronlauge.", warn:"Ätzend bei Kontakt mit Feuchte" },
+  { f:"CaSO4", n:"Calciumsulfat (Gips)", k:"Salz", ph:"~ 7", sys:"Ablagerung", use:"Gips-Ablagerungen in Anlagen (entfernen mit Chelatbildner/Dispergator)", mat:"Feststoffablagerung.", warn:"Als Stoff ungefährlich" },
+  { f:"SiO2", n:"Siliziumdioxid (Kieselsäure)", k:"Sonstiges", ph:"neutral", sys:"Ablagerung / Filtration", use:"Kieselgel-Filtration; Kieselablagerung in Warmwassersystemen", mat:"Feststoff.", warn:"Quarzstaub nur als Pulver gefährlich (Atemwege!)" },
+  { f:"CH4N2O", n:"Harnstoff", k:"Sonstiges", ph:"~ 7–9", sys:"Schwach alkalischer Hilfsstoff", use:"AdBlue-Basis, Hygroskopie-Zusatz", mat:"Verträglich.", warn:"Ungefährlich; zersetzt sich zu Ammoniak" },
+  { f:"C3H4O", n:"Propargylalkohol", k:"Inhibitor", ph:"neutral", sys:"Säurebad-Inhibitor", use:"Beiz-Inhibitor (schützt Stahl in HCl/H₂SO₄)", mat:"Reduziert den Säureangriff stark.", warn:"TOXISCH, leichtentzündlich" },
+];
+
+/* Formel-Index (erste Definition gewinnt) */
+const DB_BY_FORMULA = {};
+const DB_BY_NAME = {};
+DB.forEach((e, idx) => {
+  if (e.f && !(e.f in DB_BY_FORMULA)) DB_BY_FORMULA[e.f] = idx;
+  if (!(e.n.toLowerCase() in DB_BY_NAME)) DB_BY_NAME[e.n.toLowerCase()] = idx;
+});
+
+/* Kurz- und Trivialnamen → Formel */
+const SHORT_NAMES = {
+  "natronlauge":"NaOH", "natriumhydroxid":"NaOH", "ätznatron":"NaOH", "aetznatron":"NaOH",
+  "kalilauge":"KOH", "kaliumhydroxid":"KOH", "kaliuse":"KOH",
+  "salzsäure":"HCl", "salzsaeure":"HCl",
+  "schwefelsäure":"H2SO4", "schwefelsaeure":"H2SO4",
+  "salpetersäure":"HNO3", "salpetersaeure":"HNO3",
+  "phosphorsäure":"H3PO4", "phosphorsaeure":"H3PO4",
+  "flusssäure":"HF", "flusssaeure":"HF",
+  "sulfaminsäure":"NH2SO3H", "sulfaminsaeure":"NH2SO3H",
+  "essigsäure":"CH3COOH", "essigsaeure":"CH3COOH", "eisessig":"CH3COOH",
+  "citronensäure":"C6H8O7", "zitronensäure":"C6H8O7", "citronensaeure":"C6H8O7", "zitronensaeure":"C6H8O7",
+  "oxalsäure":"C2H2O4", "oxalsaeure":"C2H2O4",
+  "ameisensäure":"HCOOH", "ameisensaeure":"HCOOH",
+  "milchsäure":"C3H6O3", "milchsaeure":"C3H6O3",
+  "borsäure":"H3BO3", "borsaeure":"H3BO3",
+  "weinsäure":"C4H6O6", "weinsaeure":"C4H6O6",
+  "gluconsäure":"C6H12O7", "gluconsaeure":"C6H12O7",
+  "perchlorsäure":"HClO4", "perchlorsaeure":"HClO4",
+  "peressigsäure":"C2H4O3", "peressigsaeure":"C2H4O3", "paa":"C2H4O3",
+  "soda":"Na2CO3", "natriumcarbonat":"Na2CO3", "kalk":"CaCO3", "calciumcarbonat":"CaCO3",
+  "natron":"NaHCO3", "natriumhydrogencarbonat":"NaHCO3", "natriumbicarbonat":"NaHCO3",
+  "pottasche":"K2CO3", "kaliumcarbonat":"K2CO3",
+  "wasserglas":"Na2SiO3", "natriumsilikat":"Na2SiO3",
+  "trinatriumphosphat":"Na3PO4", "tsp":"Na3PO4",
+  "borax":"Na2B4O7",
+  "ammoniak":"NH3", "salmiakgeist":"NH4OH",
+  "mea":"C2H7NO", "monoethanolamin":"C2H7NO", "ethanolamin":"C2H7NO",
+  "dea":"C4H11NO2", "diethanolamin":"C4H11NO2",
+  "tea":"C6H15NO3", "triethanolamin":"C6H15NO3",
+  "mipa":"C3H9NO", "monoisopropanolamin":"C3H9NO",
+  "amp":"C4H11NO",
+  "morpholin":"C4H9NO",
+  "cyclohexylamin":"C6H13N",
+  "eda":"C2H8N2", "ethylendiamin":"C2H8N2",
+  "deta":"C4H13N3", "diethylentriamin":"C4H13N3",
+  "urotropin":"C6H12N4", "hexamethylentetramin":"C6H12N4",
+  "anilin":"C6H7N",
+  "edta":"C10H16N2O8", "edta-dinatrium":"C10H14N2Na2O8",
+  "nta":"C6H9NO6",
+  "natriumcitrat":"C6H5Na3O7", "trinatriumcitrat":"C6H5Na3O7", "citrat":"C6H5Na3O7",
+  "natriumgluconat":"C6H11NaO7", "gluconat":"C6H11NaO7",
+  "wasserstoffperoxid":"H2O2", "peroxid":"H2O2",
+  "hypochlorit":"NaOCl", "chlorbleiche":"NaOCl", "bleichlauge":"NaOCl", "natriumhypochlorit":"NaOCl", "chlorgeist":"NaOCl",
+  "chlorkalk":"Ca(OCl)2", "calciumhypochlorit":"Ca(OCl)2",
+  "natriumchlorit":"NaClO2",
+  "chlordioxid":"ClO2",
+  "ozon":"O3",
+  "permanganat":"KMnO4", "kaliumpermanganat":"KMnO4",
+  "persulfat":"K2S2O8", "kaliumperoxodisulfat":"K2S2O8",
+  "natriumpercarbonat":"C2H6O12Na4", "percarbonat":"C2H6O12Na4", "oxi-pulver":"C2H6O12Na4",
+  "natriumperborat":"NaBO3", "perborat":"NaBO3",
+  "dichromat":"K2Cr2O7", "kaliumdichromat":"K2Cr2O7", "chromat":"K2Cr2O7",
+  "natriumsulfit":"Na2SO3", "sulfit":"Na2SO3",
+  "bisulfit":"NaHSO3", "natriumhydrogensulfit":"NaHSO3",
+  "thiosulfat":"Na2S2O3", "natriumthiosulfat":"Na2S2O3",
+  "dithionit":"Na2S2O4", "natriumdithionit":"Na2S2O4",
+  "ascorbinsäure":"C6H8O6", "ascorbinsaeure":"C6H8O6", "vitamin c":"C6H8O6", "vitaminc":"C6H8O6",
+  "hydrazin":"N2H4",
+  "thioharnstoff":"CH4N2S",
+  "nitrit":"NaNO2", "natriumnitrit":"NaNO2",
+  "ipa":"C3H8O", "isopropanol":"C3H8O", "isopropylalkohol":"C3H8O", "2-propanol":"C3H8O",
+  "ethanol":"C2H6O", "alkohol":"C2H6O", "spiritus":"C2H6O",
+  "aceton":"C3H6O",
+  "methanol":"CH4O",
+  "mek":"C4H8O", "methylethylketon":"C4H8O",
+  "hexan":"C6H14", "heptan":"C7H16",
+  "toluol":"C7H8", "xylol":"C8H10",
+  "thf":"C4H8O2",
+  "acetonitril":"C2H3N",
+  "dmso":"C2H6OS",
+  "dmf":"C3H7NO",
+  "nmp":"C5H9NO",
+  "butylglycol":"C6H14O2", "2-butoxyethanol":"C6H14O2",
+  "propylenglycol":"C3H8O2",
+  "ethylenglycol":"C2H6O2", "glykol":"C2H6O2", "frostschutz":"C2H6O2",
+  "glycerin":"C3H8O3", "glycerol":"C3H8O3",
+  "formaldehyd":"CH2O", "formalin":"CH2O",
+  "glutaraldehyd":"C5H8O2",
+  "benzalkoniumchlorid":"C22H40ClN", "qac":"C22H40ClN",
+  "tensid":"C14H30O2", "nichtionisches tensid":"C14H30O2", "fettalkoholethoxylat":"C14H30O2",
+  "sds":"C12H25NaO4S", "natriumdodecylsulfat":"C12H25NaO4S",
+  "las":"C18H29NaO3S",
+  "seife":"C16H33O2Na",
+  "aminoxid":"C14H31NO",
+  "protease":"ENZ_PROTEASE", "amylase":"ENZ_AMYLASE", "lipase":"ENZ_LIPASE", "cellulase":"ENZ_CELLULASE",
+  "kochsalz":"NaCl", "natriumchlorid":"NaCl",
+  "calciumchlorid":"CaCl2",
+  "natriumnitrat":"NaNO3",
+  "natriumsulfat":"Na2SO4",
+  "natriumfluorid":"NaF",
+  "kcn":"KCN", "kaliumcyanid":"KCN", "zyanid":"KCN", "cyanid":"KCN",
+  "gips":"CaSO4", "calciumsulfat":"CaSO4",
+  "harnstoff":"CH4N2O",
+  "propargylalkohol":"C3H4O",
+  "wasser":"H2O", "deionisiertes wasser":"H2O", "di-wasser":"H2O", "reinstwasser":"H2O",
+  "natriumoxid":"Na2O", "siliziumdioxid":"SiO2", "kieselsäure":"SiO2", "kieselsaeure":"SiO2",
+  "aminoethylethanolamin":"C4H12N2O", "aeea":"C4H12N2O",
+  "benzylamin":"C7H9N",
+  "triethylamin":"C6H15N",
+  "diethylamin":"C4H11N",
+  "dichlormethan":"CH2Cl2",
+  "ethylacetat":"C4H8O2",
+  "natriumdihydrogenphosphat":"NaH2PO4",
+  "dinatriumhydrogenphosphat":"Na2HPO4",
+  "magnesiumhydroxid":"Mg(OH)2",
+  "calciumhydroxid":"Ca(OH)2", "kalkwasser":"Ca(OH)2",
+  "ammoniumhydroxid":"NH4OH",
+  "magnesiumchlorid":"MgCl2", "calciumsulfat":"CaSO4",
+};
+Object.keys(SHORT_NAMES).forEach(n => {
+  if (SHORT_NAMES[n].startsWith("ENZ_")) {
+    const key = SHORT_NAMES[n];
+    if (!(key in DB_BY_FORMULA)) DB_BY_FORMULA[key] = DB.findIndex(e => e.n.toLowerCase().startsWith(key.slice(4).toLowerCase()));
+    if (!(n in DB_BY_NAME)) DB_BY_NAME[n] = DB_BY_FORMULA[key];
+  } else if (!(n in DB_BY_NAME)) {
+    DB_BY_NAME[n] = DB_BY_FORMULA[SHORT_NAMES[n]];
+  }
+});
+
+/* ============================================================
+   TEIL 3: ANALYSE- & KOMBINATIONSLGOGIK
+   ============================================================ */
+
+/* Alias, die direkt auf einen DB-Namen zeigen (Isomer-Konflikte) */
+const ALIAS_TO_DBNAME = { "thf": "Tetrahydrofuran (THF)" };
+Object.keys(ALIAS_TO_DBNAME).forEach(n => {
+  const i = DB.findIndex(e => e.n === ALIAS_TO_DBNAME[n]);
+  if (i >= 0) DB_BY_NAME[n] = i;
+});
+
+function resolveInput(input) {
+  const s = input.trim();
+  if (!s) return { dbIdx: -1, formula: s };
+  const low = s.toLowerCase();
+  if (low in DB_BY_NAME) return { dbIdx: DB_BY_NAME[low], formula: DB[DB_BY_NAME[low]].f };
+  if (s in DB_BY_FORMULA) return { dbIdx: DB_BY_FORMULA[s], formula: DB[DB_BY_FORMULA[s]].f };
+  const found = DB.findIndex(e => e.n.toLowerCase() === low);
+  if (found >= 0) return { dbIdx: found, formula: DB[found].f };
+  return { dbIdx: -1, formula: s };
+}
+
+function analyzeSingle(input) {
+  const res = { input, checks: [], verdict: "ok", verdictText: "", db: null, parse: null };
+  const { dbIdx, formula } = resolveInput(input);
+  if (dbIdx >= 0) res.db = DB[dbIdx];
+
+  let parsed = null;
+  if (formula && formula !== "" && !formula.startsWith("ENZ_")) parsed = parseFormula(formula);
+  res.parse = parsed;
+
+  if (parsed && !parsed.ok) {
+    res.checks.push({ status: "bad", text: "❌ Syntaxfehler: " + parsed.error });
+    res.verdict = "bad";
+    res.verdictText = "Eingabe ist keine gültige chemische Formel.";
+    return res;
+  }
+
+  if (parsed && parsed.ok) {
+    const mm = molarMass(parsed.elements);
+    const elStr = Object.entries(parsed.elements)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([e, c]) => e + (c > 1 ? "×" + c : ""))
+      .join(" · ");
+    res.checks.push({
+      status: "ok",
+      text: "✅ Formel syntaktisch gültig — Elemente: " + elStr +
+        (mm ? " · Molmasse ≈ " + mm.toFixed(2) + " g/mol" : "") +
+        (parsed.charge !== 0 ? " · Ladung: " + (parsed.charge > 0 ? "+" : "") + parsed.charge : "") +
+        (parsed.hydrated ? " · Hydrat erkannt" : "")
+    });
+
+    const bal = checkChargeBalance(parsed.elements, parsed.charge);
+    if (bal.applicable === false) {
+      if (bal.reason === "organic") {
+        res.checks.push({ status: "info", text: "ℹ️ Organische Verbindung — Valenzprüfung über Oxidationsstufen hier nicht sinnvoll; Bewertung über Datenbank/Trivialnamen." });
+      } else if (bal.reason === "nostate") {
+        res.checks.push({ status: "info", text: "ℹ️ Enthält Element ohne definierte Standard-Oxidationsstufe — Ladungsbilanz übersprungen." });
+      } else {
+        res.checks.push({ status: "info", text: "ℹ️ Formel zu komplex für automatische Ladungsbilanz." });
+      }
+    } else if (bal.plausible) {
+      res.checks.push({ status: "ok", text: "✅ Ladungsbilanz plausibel: übliche Oxidationsstufen lassen sich so kombinieren, dass die Gesamtladung stimmt (Valenzregel erfüllt)." });
+    } else {
+      res.checks.push({ status: "bad", text: "❌ Ladungsbilanz UNMÖGLICH: Es gibt keine Kombination üblicher Oxidationsstufen, die diese Formel chemisch erklärt. Bitte Formel prüfen." });
+      res.verdict = "bad";
+      res.verdictText = "Die angegebene Verbindung ergibt chemisch keinen Sinn (Valenz-/Ladungsprüfung fehlgeschlagen).";
+      return res;
+    }
+  }
+
+  if (res.db) {
+    const e = res.db;
+    res.checks.push({ status: "info", text: "📘 Datenbank-Treffer: <b>" + e.n + "</b> · Kategorie: <span class='tag " + e.k + "'>" + e.k + "</span> · pH: " + e.ph });
+    res.checks.push({ status: "info", text: "🧰 <b>Reinigungssystem:</b> " + e.sys + " — " + e.use });
+    if (e.mat && e.mat !== "-") res.checks.push({ status: "warn", text: "⚠️ Materialverträglichkeit: " + e.mat });
+    if (e.warn && e.warn !== "-") res.checks.push({ status: "warn", text: "🚨 Gefahren: " + e.warn });
+    res.verdict = "ok";
+    res.verdictText = "„" + e.n + "“ (" + e.k + ") ist eine erkannte Verbindung. Einsatz: <b>" + e.sys + "</b>. Details siehe Prüfpunkte.";
+  } else if (parsed && parsed.ok) {
+    const cls = classifyStructural(parsed.elements, parsed.charge);
+    res.checks.push({ status: "info", text: "🔍 Strukturelle Einordnung: " + cls.t + " (<span class='tag " + (["Kation","Anion"].includes(cls.k) ? "Salz" : cls.k) + "'>" + cls.k + "</span>)" });
+    res.checks.push({ status: "info", text: "ℹ️ Kein Eintrag in der Reinigungs-Datenbank — für konkrete Einsatz- und Materialbewertung bitte Sicherheitsdatenblatt prüfen oder einen Trivialnamen verwenden." });
+    res.verdict = "warn";
+    res.verdictText = "Formel ist chemisch plausibel, aber nicht in der Reinigungs-Datenbank. Klassifizierung: " + cls.k + ".";
+  }
+
+  return res;
+}
+
+/* ---------- Kombinationsprüfung ---------- */
+const HYPOCHLORITE = ["NaOCl", "Ca(OCl)2"];
+const ACID_FORMULAS = ["HCl","H2SO4","HNO3","H3PO4","HF","NH2SO3H","CH3COOH","C2H2O4","C6H8O7","HCOOH","C3H6O3","HClO4","C2H4O3"];
+const BASE_FORMULAS = ["NaOH","KOH","Ca(OH)2","Mg(OH)2","NH3","NH4OH","Na2CO3","K2CO3","Na3PO4","Na2SiO3","Na2O","C2H7NO","C4H11NO2","C6H15NO3","C3H9NO","C4H11NO","C4H9NO","C6H13N","C2H8N2","C4H13N3","C6H15N","C4H11N"];
+const AMINE_FORMULAS = ["NH3","NH4OH","C2H7NO","C4H11NO2","C6H15NO3","C3H9NO","C4H11NO","C4H9NO","C6H13N","C2H8N2","C4H13N3","C6H15N","C4H11N","C6H12N4","C7H9N","C6H7N","C4H12N2O"];
+const OXIDIZER_FORMULAS = ["H2O2","NaOCl","Ca(OCl)2","NaClO2","ClO2","O3","KMnO4","K2S2O8","C2H6O12Na4","NaBO3","K2Cr2O7"];
+const REDUCER_FORMULAS = ["Na2SO3","NaHSO3","Na2S2O3","Na2S2O4","C6H8O6","N2H4","CH4N2S"];
+const FLAMMABLE_SOLVENTS = ["C3H8O","C2H6O","C3H6O","CH4O","C4H8O","C6H14","C7H16","C7H8","C8H10","C4H8O2","C2H3N","C3H4O"];
+const ORGANIC_OXIDATION_RISK = ["C3H8O","C2H6O","C3H6O","CH4O","C4H8O","C6H14","C7H16","C7H8","C8H10","C6H14O2","C3H8O3","C3H8O2","C2H6O2","C6H8O6"];
+const CARBONATE = ["Na2CO3","NaHCO3","K2CO3","CaCO3","C2H6O12Na4"];
+const POLYOLS = ["C3H8O3","C2H6O2","C3H8O2"];
+const ANIONIC_TENSIDE = ["C12H25NaO4S","C18H29NaO3S","C16H33O2Na"];
+
+const COMBO_RULES = [
+  {
+    test: (a, b) => (HYPOCHLORITE.includes(a.f) && ACID_FORMULAS.includes(b.f)) || (HYPOCHLORITE.includes(b.f) && ACID_FORMULAS.includes(a.f)),
+    level: "bad",
+    text: "☠️ LEBENSGEFAHR: Chlorbleiche (Hypochlorit) + Säure → freies CHLORGAS (Cl₂). Häufigster schwerer Unfall bei Reinigungsanlagen. NIEMALS mischen, niemals nacheinander ohne gründliches Zwischenspülen!"
+  },
+  {
+    test: (a, b) => (HYPOCHLORITE.includes(a.f) && AMINE_FORMULAS.includes(b.f)) || (HYPOCHLORITE.includes(b.f) && AMINE_FORMULAS.includes(a.f)),
+    level: "bad",
+    text: "☠️ SEHR GEFÄHRLICH: Hypochlorit + Ammoniak/Amine → giftige CHLORKAMINE. Auch in Spuren reizend bis lungenschädigend. Getrennte Kreisläufe, gründlich spülen."
+  },
+  {
+    test: (a, b) => (HYPOCHLORITE.includes(a.f) && b.f === "H2O2") || (HYPOCHLORITE.includes(b.f) && a.f === "H2O2"),
+    level: "bad",
+    text: "🔥 HEFTIGE REAKTION: Hypochlorit + Wasserstoffperoxid reagieren heftig (Sauerstofffreisetzung, Hitze, Spritzen). Die Wirkungen heben sich auf – unnötig und gefährlich."
+  },
+  {
+    test: (a, b) => (["H2O2","NaClO2"].includes(a.f) && ACID_FORMULAS.includes(b.f)) || (["H2O2","NaClO2"].includes(b.f) && ACID_FORMULAS.includes(a.f)),
+    level: "bad",
+    text: "☠️ Oxidationsmittel + Säure: Chlorit + Säure → Chlordioxid-Gas (explosionsfähig); konzentriertes H₂O₂ + Säure → heftige Zersetzung. Nur kontrollierte Formulierungen (z. B. Peressigsäure), nie rein mischen."
+  },
+  {
+    test: (a, b) => (OXIDIZER_FORMULAS.includes(a.f) && OXIDIZER_FORMULAS.includes(b.f) && a.f !== b.f &&
+      !(["H2O2","NaOCl"].includes(a.f) && ["H2O2","NaOCl"].includes(b.f))),
+    level: "warn",
+    text: "⚠️ Zwei Oxidationsmittel: additiver Angriff auf Metalle/Dichtungen; manche Paare reagieren heftig (Chlorit + Peroxid). Konzentrationen getrennt halten."
+  },
+  {
+    test: (a, b) => (OXIDIZER_FORMULAS.includes(a.f) && ORGANIC_OXIDATION_RISK.includes(b.f)) || (OXIDIZER_FORMULAS.includes(b.f) && ORGANIC_OXIDATION_RISK.includes(a.f)),
+    level: "bad",
+    text: "🔥 OXIDATIONSMITTEL + ORGANIK: konzentriert exotherm bis brandfördernd (z. B. HNO₃ + Lösungsmittel → nitrierend/explosiv; H₂O₂ + Aceton → explosive Peroxide; KMnO₄ + Glycerin → Selbstentzündung). Mischung verboten."
+  },
+  {
+    test: (a, b) => (OXIDIZER_FORMULAS.includes(a.f) && FLAMMABLE_SOLVENTS.includes(b.f)) || (OXIDIZER_FORMULAS.includes(b.f) && FLAMMABLE_SOLVENTS.includes(a.f)),
+    level: "bad",
+    text: "🔥 Brand- und Explosionsgefahr: Oxidationsmittel + brennbares Lösungsmittel. Lagerung und Prozess strikt trennen."
+  },
+  {
+    test: (a, b) => (ACID_FORMULAS.includes(a.f) && BASE_FORMULAS.includes(b.f)) || (ACID_FORMULAS.includes(b.f) && BASE_FORMULAS.includes(a.f)),
+    level: "warn",
+    text: "🌡️ Säure + Base → exotherme Neutralisation (Hitze, Spritzgefahr bei Konzentrat). Für Mischreiniger ungeeignet – die Wirkungen heben sich auf. Für kontrollierte Neutralisationsschritte nur verdünnt und langsam."
+  },
+  {
+    test: (a, b) => (ACID_FORMULAS.includes(a.f) && CARBONATE.includes(b.f)) || (ACID_FORMULAS.includes(b.f) && CARBONATE.includes(a.f)),
+    level: "warn",
+    text: "💨 Säure + Carbonat → heftige CO₂-Entwicklung (Schaum, Überdruck in Rohrleitungen und Kanistern!). Normaler Entkalkungseffekt – aber Gasableitung/Geschlossenheit beachten."
+  },
+  {
+    test: (a, b) => (["KCN"].includes(a.f) && ACID_FORMULAS.includes(b.f)) || (["KCN"].includes(b.f) && ACID_FORMULAS.includes(a.f)),
+    level: "bad",
+    text: "☠️ TÖDLICH: Cyanid + Säure → Blausäure-Gas (HCN). Kontaktverbot, nur in geschlossenen Spezialanlagen."
+  },
+  {
+    test: (a, b) => (["H2O2","KMnO4","K2S2O8"].includes(a.f) && POLYOLS.includes(b.f)) || (["H2O2","KMnO4","K2S2O8"].includes(b.f) && POLYOLS.includes(a.f)),
+    level: "bad",
+    text: "🔥 Oxidationsmittel + Polyole (Glycerin/Glycol) können sich selbst entzünden oder heftig reagieren. Trennung erzwingen."
+  },
+  {
+    test: (a, b) => (["NaNO2"].includes(a.f) && AMINE_FORMULAS.includes(b.f)) || (["NaNO2"].includes(b.f) && AMINE_FORMULAS.includes(a.f)),
+    level: "bad",
+    text: "☠️ NITRIT + AMINE → krebserregende NITROSAMINE (z. B. NDELA). In Kühlschmierstoffen verboten. Kombination ausschließen."
+  },
+  {
+    test: (a, b) => (["C22H40ClN"].includes(a.f) && ANIONIC_TENSIDE.includes(b.f)) || (["C22H40ClN"].includes(b.f) && ANIONIC_TENSIDE.includes(a.f)),
+    level: "warn",
+    text: "⚠️ Kationisches Desinfektionsmittel (QAC) + anionisches Tensid → Wirkungsverlust (Ausfällung/Komplexierung). Nicht in einem Bad kombinieren."
+  },
+  {
+    test: (a, b) => (["C16H33O2Na"].includes(a.f) && ACID_FORMULAS.includes(b.f)) || (["C16H33O2Na"].includes(b.f) && ACID_FORMULAS.includes(a.f)),
+    level: "warn",
+    text: "⚠️ Seife + Säure → Ausfällung (freie Fettsäure). Reinigungswirkung geht verloren, Beläge entstehen."
+  },
+  {
+    test: (a, b) => (REDUCER_FORMULAS.includes(a.f) && HYPOCHLORITE.includes(b.f)) || (REDUCER_FORMULAS.includes(b.f) && HYPOCHLORITE.includes(a.f)),
+    level: "info",
+    text: "✅ Sinnvoll als NEUTRALISATION: Reduktionsmittel bindet aktives Chlor (z. B. Thiosulfat nach Bleiche). Nur dosiert und kontrolliert einsetzen, nicht als Lagermischung."
+  },
+  {
+    test: (a, b) => (["C6H8O7","NH2SO3H"].includes(a.f) && ["C14H30O2","C12H25NaO4S"].includes(b.f)) || (["C6H8O7","NH2SO3H"].includes(b.f) && ["C14H30O2","C12H25NaO4S"].includes(a.f)),
+    level: "info",
+    text: "✅ Sinnvolle Kombination: saurer Entkalker + Tensid = klassischer Entkalker mit Schmutztragevermögen."
+  },
+  {
+    test: (a, b) => (["NaOH","KOH"].includes(a.f) && ["Na2SiO3","C6H11NaO7","C14H30O2"].includes(b.f)) || (["NaOH","KOH"].includes(b.f) && ["Na2SiO3","C6H11NaO7","C14H30O2"].includes(a.f)),
+    level: "info",
+    text: "✅ Sinnvolle Kombination: alkalischer Grundreiniger + Silikat/Gluconat/Tensid = typischer CIP-Reiniger (Korrosionsschutz + Dispergierung + Fettlösen)."
+  },
+];
+
+function analyzeCombo(inputA, inputB) {
+  const out = { a: null, b: null, results: [], verdict: "ok", verdictText: "" };
+  if (!inputA.trim() || !inputB.trim()) {
+    out.verdict = "warn";
+    out.verdictText = "Bitte beide Stoffe angeben.";
+    return out;
+  }
+  for (const [key, raw] of [["a", inputA], ["b", inputB]]) {
+    const r = resolveInput(raw);
+    let parsed = null;
+    if (r.formula && !r.formula.startsWith("ENZ_")) parsed = parseFormula(r.formula);
+    if (parsed && !parsed.ok) {
+      out[key] = { f: r.formula, n: raw, error: parsed.error };
+    } else {
+      out[key] = { f: r.dbIdx >= 0 ? DB[r.dbIdx].f : r.formula, n: r.dbIdx >= 0 ? DB[r.dbIdx].n : raw, parsed };
+    }
+  }
+  if (out.a.error || out.b.error) {
+    out.verdict = "bad";
+    out.verdictText = "Syntaxfehler: " + (out.a.error ? "Stoff 1: " + out.a.error : "") + (out.b.error ? " Stoff 2: " + out.b.error : "");
+    return out;
+  }
+
+  const fA = out.a.f, fB = out.b.f;
+  let matched = false;
+  for (const rule of COMBO_RULES) {
+    if (rule.test({ f: fA, n: out.a.n }, { f: fB, n: out.b.n })) {
+      out.results.push({ level: rule.level, text: rule.text });
+      matched = true;
+      if (rule.level === "bad") out.verdict = "bad";
+      else if (rule.level === "warn" && out.verdict !== "bad") out.verdict = "warn";
+    }
+  }
+  if (!matched) {
+    out.results.push({ level: "info", text: "ℹ️ Für dieses Paar ist keine spezifische Gefahrenregel hinterlegt. Grundsätzlich gilt: verschiedene Reinigungsstufen (sauer → spülen → alkalisch → spülen → desinfizieren) niemals ohne Zwischenspülen mischen." });
+  }
+  if (out.verdict === "ok") out.verdictText = "Keine spezifische Inkompatibilität erkannt. Zwischenspülen trotzdem einhalten.";
+  else if (out.verdict === "warn") out.verdictText = "Mit Einschränkungen kombinierbar – Hinweise beachten.";
+  else out.verdictText = "Diese Kombination ist ungeeignet bis gefährlich. Nicht mischen!";
+  return out;
+}
+
+/* ============================================================
+   TEIL 4: UI (nur im Browser)
+   ============================================================ */
+if (typeof document !== "undefined" && document.getElementById("singleInput")) {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/</g, "&lt;");
+
+  document.querySelectorAll(".tab").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      $("panel-" + t.dataset.tab).classList.add("active");
+    });
+  });
+
+  const CHIPS_SINGLE = ["NaOH","H2SO4","C6H8O7","NH3","NaOCl","C2H7NO","C10H16N2O8","NaO2H2","CuSO4·5H2O","Citronensäure","SO4^2-"];
+  const CHIPS_COMBO = [["NaOCl","HCl"],["NaOCl","NH3"],["NaOH","C6H8O7"],["H2O2","C3H6O"],["NaNO2","C2H7NO"],["C6H8O7","C14H30O2"]];
+  const chipBox = (el, items, onClick) => {
+    items.forEach(item => {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.textContent = Array.isArray(item) ? item.join(" + ") : item;
+      c.addEventListener("click", () => onClick(item));
+      el.appendChild(c);
+    });
+  };
+  chipBox($("singleChips"), CHIPS_SINGLE, v => { $("singleInput").value = v; runSingle(); });
+  chipBox($("comboChips"), CHIPS_COMBO, v => { $("comboA").value = v[0]; $("comboB").value = v[1]; runCombo(); });
+
+  const verdictBox = (level, text) => {
+    const cls = level === "bad" ? "v-bad" : level === "warn" ? "v-warn" : level === "info" ? "v-info" : "v-ok";
+    return '<div class="verdict ' + cls + '">' + text + '</div>';
+  };
+
+  function runSingle() {
+    const input = $("singleInput").value;
+    const out = $("singleOut");
+    if (!input.trim()) { out.innerHTML = ""; return; }
+    const r = analyzeSingle(input);
+    let html = '<div class="card"><h3>Ergebnis für „' + esc(input) + "”</h3>";
+    html += verdictBox(r.verdict, r.verdictText || "Analyse abgeschlossen.");
+    html += "<ul>" + r.checks.map(c => "<li>" + c.text + "</li>").join("") + "</ul></div>";
+    out.innerHTML = html;
+  }
+  $("singleBtn").addEventListener("click", runSingle);
+  $("singleInput").addEventListener("keydown", e => { if (e.key === "Enter") runSingle(); });
+
+  function runCombo() {
+    const a = $("comboA").value, b = $("comboB").value;
+    const out = $("comboOut");
+    if (!a.trim() && !b.trim()) { out.innerHTML = ""; return; }
+    const r = analyzeCombo(a, b);
+    let html = '<div class="card"><h3>Kombination: „' + esc(a) + "” + „" + esc(b) + "”</h3>";
+    html += verdictBox(r.verdict, r.verdictText);
+    html += "<ul>" + r.results.map(c => "<li>" + c.text + "</li>").join("") + "</ul></div>";
+    out.innerHTML = html;
+  }
+  $("comboBtn").addEventListener("click", runCombo);
+  ["comboA","comboB"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") runCombo(); }));
+
+  const CATS = [...new Set(DB.map(e => e.k))].sort();
+  const sel = $("dbCat");
+  CATS.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+  function renderTable() {
+    const q = $("dbFilter").value.toLowerCase();
+    const cat = sel.value;
+    const tbody = $("dbTable").querySelector("tbody");
+    tbody.innerHTML = "";
+    DB.forEach((e, idx) => {
+      if (cat && e.k !== cat) return;
+      const hay = (e.n + " " + (e.f || "") + " " + e.k + " " + e.sys + " " + e.use).toLowerCase();
+      if (q && !hay.includes(q)) return;
+      const tr = document.createElement("tr");
+      tr.className = "clickable";
+      tr.innerHTML =
+        "<td class='formula'>" + (e.f || "–") + "</td>" +
+        "<td>" + e.n + "</td>" +
+        "<td><span class='tag " + e.k + "'>" + e.k + "</span></td>" +
+        "<td class='muted small'>" + e.ph + "</td>" +
+        "<td class='small'>" + e.sys + " — " + e.use + "</td>";
+      tr.addEventListener("click", () => {
+        document.querySelector('[data-tab="single"]').click();
+        $("singleInput").value = e.f || e.n;
+        runSingle();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  $("dbFilter").addEventListener("input", renderTable);
+  sel.addEventListener("change", renderTable);
+  renderTable();
+}
+
+/* Für Node-Tests exportieren */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { parseFormula, checkChargeBalance, classifyStructural, molarMass, analyzeSingle, analyzeCombo, resolveInput, DB };
+}
+</script>
+</body>
+</html>
