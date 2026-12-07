@@ -527,6 +527,7 @@ const DB = [
   { f:"MgCl2", n:"Magnesiumchlorid", k:"Salz", ph:"~ 7", sys:"Wasserbehandlung", use:"Magnesiumquelle, Staubbindemittel", mat:"Chlorid → Korrosion.", warn:"Reizend" },
   { f:"NaNO3", n:"Natriumnitrat", k:"Salz", ph:"~ 7", sys:"Neutral", use:"Inhibitor-Zusatz, Düngemittel", mat:"Verträglich.", warn:"Brandfördernd bei großen Mengen" },
   { f:"Na2SO4", n:"Natriumsulfat", k:"Salz", ph:"~ 7", sys:"Neutral / Reststoff", use:"Füllstoff in Pulvern, Prozessrest", mat:"Verträglich.", warn:"Ungefährlich" },
+  { f:"MgSO4", n:"Magnesiumsulfat (Bittersalz)", k:"Salz", ph:"~ 6–7", sys:"Wasserbehandlung / Flockung", use:"Flockungshilfsmittel, Härtequelle, Fußbad/Sole", mat:"Weitgehend verträglich.", warn:"Abführend in größeren Mengen" },
   { f:"NaF", n:"Natriumfluorid", k:"Salz", ph:"~ 7–8", sys:"Spezial (Beizen)", use:"Fluorid-Quelle für Beizen", mat:"Greift Glas/Silizium an.", warn:"TOXISCH – meiden" },
   { f:"KCN", n:"Kaliumcyanid", k:"Salz", ph:"~ 11 (Hydrolyse)", sys:"VERALTET: Galvanik", use:"Galvanikbäder (historisch) – streng reguliert", mat:"Greift viele Metalle an.", warn:"EXTREM TOXISCH! + Säure → Blausäure-Gas (HCN)! Kontaktverbot" },
   { f:"CaCO3", n:"Calciumcarbonat (Kalk)", k:"Salz", ph:"~ 9 (Suspension)", sys:"Ablagerung (das Schadensbild!)", use:"KEIN Reinigungsmittel – das ist die KALKABLAGE, die man entfernt", mat:"Verstopft Leitungen und Wärmetauscher; mit Säure → CO₂.", warn:"Schaum/Überdruck bei Säurekontakt in Rohren!" },
@@ -535,6 +536,65 @@ const DB = [
   { f:"SiO2", n:"Siliziumdioxid (Kieselsäure)", k:"Sonstiges", ph:"neutral", sys:"Ablagerung / Filtration", use:"Kieselgel-Filtration; Kieselablagerung in Warmwassersystemen", mat:"Feststoff.", warn:"Quarzstaub nur als Pulver gefährlich (Atemwege!)" },
   { f:"CH4N2O", n:"Harnstoff", k:"Sonstiges", ph:"~ 7–9", sys:"Schwach alkalischer Hilfsstoff", use:"AdBlue-Basis, Hygroskopie-Zusatz", mat:"Verträglich.", warn:"Ungefährlich; zersetzt sich zu Ammoniak" },
   { f:"C3H4O", n:"Propargylalkohol", k:"Inhibitor", ph:"neutral", sys:"Säurebad-Inhibitor", use:"Beiz-Inhibitor (schützt Stahl in HCl/H₂SO₄)", mat:"Reduziert den Säureangriff stark.", warn:"TOXISCH, leichtentzündlich" },
+
+  /* ---------- ERWEITERUNG 2024: SÄUREN ---------- */
+  { f:"HBr", n:"Bromwasserstoffsäure", k:"Säure", ph:"< 1 (stark sauer)", sys:"Beize/Ätze (Spezial)", use:"Beizen und Ätzen wie HCl, mit besserer Metallchlorid-Löslichkeit; Galvanik", mat:"Wie Salzsäure: greift Stahl, Zink, Alu an.", warn:"Ätzend, rauchend; mit Oxidationsmitteln Brom-Freisetzung" },
+  { f:"HNO2", n:"Salpetrige Säure", k:"Säure", ph:"~ 2–3", sys:"Passivierung (historisch)", use:"Beizen und Passivieren von Edelstahl; nur frisch angesetzt (zerfällt schnell)", mat:"Wie verdünnte Mineralsäuren.", warn:"Instabil (zerfällt zu NO/NO₂ – giftige Gase); bildet mit Aminen krebserregende Nitrosamine!" },
+  { f:"H2SO3", n:"Schweflige Säure (SO₂ in Wasser)", k:"Säure", ph:"~ 2–4", sys:"Entchlorung / Reduktion", use:"Entchlorung von Wasser, reduktive Bleiche in Textil/Papier", mat:"Metalle werden von SO₂-haltigen Lösungen korrodiert.", warn:"Reizend; SO₂-Gas-Freisetzung beim Erwärmen" },
+  { f:"HClO", n:"Hypochlorige Säure", k:"Säure", ph:"~ 4–6 (nur in Lösung)", sys:"Desinfektion (aktive Chlor-Spezies)", use:"Die eigentliche wirksame Desinfektions-Spezies von Bleichlauge; am wirksamsten bei pH 5–7", mat:"Sehr korrosiv für Metalle bei aktivem Chlor.", warn:"Nur in Lösung, zerfällt lichtempfindlich; → Chlorgas mit weiterer Säure" },
+  { f:"C4H4O4", n:"Bernsteinsäure", k:"Säure", ph:"~ 2–3", sys:"Milder Sauerreiniger", use:"Lebensmittelkonformer Entkalker und Puffer in Anlagen- und Getränkereinigung", mat:"Metallfreundlich.", warn:"Geringe Gefahr, bioabbaubar" },
+  { f:"C6H10O4", n:"Adipinsäure", k:"Säure", ph:"~ 2,5–3,5", sys:"Milder Sauerreiniger", use:"Entkalken und Puffern in Industriereinigern, Nylon-Vorprodukt", mat:"Metallfreundlich.", warn:"Reizend als Pulver" },
+  { f:"C2H8O7P2", n:"HEDP (Etidronsäure)", k:"Chelatbildner", ph:"~ 2", sys:"Kühlwasser & Entkalker", use:"Standard-Phosphonat: Korrosions- und Kalkinhibitor, chlorstabil — Kern moderner Kühlwasser- und CIP-Entkalker", mat:"Metallfreundlich, sogar korrosionshemmend.", warn:"Geringe Toxizität; Phosphonate belasten Gewässer kaum, aber nicht abbaubar" },
+  { f:"C3H12NO9P3", n:"ATMP (Aminotrimethylenphosphonsäure)", k:"Chelatbildner", ph:"~ 2", sys:"Kühlwasser & Entkalker", use:"Sehr starker Kalk- und Ablagerungsinhibitor, Fe/Ca-Komplexierung in Kühl- und Waschwasser", mat:"Metallfreundlich.", warn:"Geringe Gefahr; Chlorit-Wechselwirkungen beachten" },
+  { f:"C7H11O9P3", n:"PBTC (2-Phosphonobutan-1,2,4-tricarbonsäure)", k:"Chelatbildner", ph:"~ 2", sys:"Kühlwasser & Entkalker", use:"Chlorstabilster Phosphonat-Entkalker, Hochtemperatur-Kühlsysteme, CIP", mat:"Metallfreundlich.", warn:"Geringe Gefahr" },
+
+  /* ---------- ERWEITERUNG: BASEN ---------- */
+  { f:"LiOH", n:"Lithiumhydroxid", k:"Base", ph:"~ 13–14", sys:"Spezial: CO₂-Wäsche / Kühlschmierstoff", use:"CO₂-Absorption (U-Boote/Raumfahrt), Lithium-Kühlschmierstoffe, Batterieproduktion", mat:"Wie Natronlauge (Alu/Zink gefährdet).", warn:"Ätzend" },
+  { f:"Ba(OH)2", n:"Bariumhydroxid", k:"Base", ph:"~ 12,5–13,5", sys:"Speziallabor", use:"Analyse, Sulfatfällung, Entfettungsspezialitäten", mat:"Wie Lauge.", warn:"LÖSLICHES BARIUM IST TOXISCH (Herz/Nerven)! Kontaktverbot" },
+  { f:"C4H13NO", n:"TMAH (Tetramethylammoniumhydroxid)", k:"Base", ph:"~ 13 (25 % ig)", sys:"Halbleiter-Entwickler", use:"Photoresist-Entwickler (Halbleiter), Silizium-Ätze, Elektropolitur", mat:"Greift Gläser und manche Kunststoffe; Edelstahl je Konzentration.", warn:"EXTREM TOXISCH (resorbiert durch die Haut, Atemlähmung!) — nur geschlossene Systeme" },
+
+  /* ---------- ERWEITERUNG: AMINE ---------- */
+  { f:"C5H13NO2", n:"MDEA (N-Methyldiethanolamin)", k:"Amin", ph:"~ 10,5", sys:"Gaswäsche / Spezialreiniger", use:"Industriestandard der H₂S/CO₂-Gaswäsche (Amine-Unit), Korrosionsschutz, pH-Stabilisierung", mat:"Kupfer/Messing korrosionsfördernd.", warn:"Reizend; Nitrosamin-Potenzial mit Nitriten" },
+  { f:"C6H15NO2", n:"DIPA (Diisopropanolamin)", k:"Amin", ph:"~ 10,5", sys:"Gaswäsche / Metallreiniger", use:"Gaswäsche (selective H₂S-Entfernung), alkalischer Metallreiniger, Emulgatoren", mat:"Wie MEA.", warn:"Reizend" },
+  { f:"C4H10N2", n:"Piperazin", k:"Amin", ph:"~ 10,5", sys:"Gaswäsche / pH-Korrektur", use:"CO₂-Abtrennung (mit MDEA gemischt), pH-Korrektur in wässrigen Systemen", mat:"Wie Amine üblich.", warn:"Ätzend, sensibilisierend (Hautatmung)" },
+  { f:"C5H5N", n:"Pyridin", k:"Amin", ph:"~ 8,8", sys:"Speziallösungsmittel", use:"Lösungsmittel und Katalysator in der Spezialchemie — für Reinigung nur im Labor", mat:"Viele Kunststoffe werden angelöst.", warn:"TOXISCH, übler Geruch, brennbar — meiden" },
+  { f:"C9H13N", n:"N,N-Dimethylbenzylamin (DMBA)", k:"Amin", ph:"~ 10–11", sys:"Beiz-/Katalysator-Spezial", use:"Katalysator (Epoxid, Polyurethan), Korrosionsinhibitor in Beizbädern, Neutralisationsmittel", mat:"Kupfer korrosionsfördernd; Lacke weich.", warn:"Ätzend, reizend, flüchtig, umweltgefährlich (Fischtoxikologie)" },
+  { f:"C18H39N", n:"Octadecylamin", k:"Amin", ph:"~ 10 (fettlöslich)", sys:"Dampfkreislauf-Filminhibitor", use:"Filmbildender Korrosionsschutz in Dampf-/Kondensatsystemen (hydrophobe Schicht auf Metall)", mat:"Schützt Stahl und Kupfer durch Schichtbildung.", warn:"Ätzend, wassergefährdend, schlecht wasserlöslich (Dosierung schwierig)" },
+  { f:"C12H27N", n:"Tributylamin", k:"Amin", ph:"~ 10,5", sys:"Neutralisation / Katalysator", use:"Neutralisationsamin, Katalysator, Korrosionsinhibitor-Komponente", mat:"Kupfer/Messing prüfen.", warn:"Brennbar, reizend, Geruchsbelastung" },
+
+  /* ---------- ERWEITERUNG: SALZE & FUNKTIONSMINERALIEN ---------- */
+  { f:"NH4Cl", n:"Ammoniumchlorid (Salmiak)", k:"Salz", ph:"~ 4,5–6 (leicht sauer)", sys:"Löt- / Beizmittel", use:"Klassisches Löt- und Beizmittel (Zink/Galvanik), Elektrolyt, Kühlwasser-Zusatz", mat:"Chlorid + Ammonium: korrodiert Metalle, besonders Zink/Kupfer.", warn:"Reizend; mit Chlorreinigern → Chlorkamine!" },
+  { f:"(NH4)2SO4", n:"Ammoniumsulfat", k:"Salz", ph:"~ 5,5 (leicht sauer)", sys:"Neutral / Wasserbehandlung", use:"Düngemittel, Flockungshilfe, Nährlösung, Feuerlöschschaum", mat:"Verträglich; Sulfat korrodiert Beton langfristig.", warn:"Praktisch ungefährlich" },
+  { f:"Na5P3O10", n:"Natriumtripolyphosphat (STPP)", k:"Chelatbildner", ph:"~ 9,5–10", sys:"Maschinenspülmittel (klassisch)", use:"Klassischer Wasserenthärter und Schmutzträger in Geschirrspül- und Industriepulvern, Peptisierung", mat:"Verträglich; Kalkfrei-Haltung von Anlagen.", warn:"Phosphat → Eutrophierung; Einsatz in Waschmitteln EU-weit stark begrenzt" },
+  { f:"K3PO4", n:"Kaliumphosphat", k:"Base", ph:"~ 11,5–12", sys:"Alkalischer Flüssigreiniger", use:"Stark alkalisch, besser löslich als TSP; Entfetter und Wasserenthärter in Flüssigprodukten", mat:"Wie Lauge; Alu/Zink gefährdet.", warn:"Ätzend" },
+  { f:"ZnCl2", n:"Zinkchlorid", k:"Salz", ph:"~ 4 (sauer)", sys:"Flussmittel / Beize", use:"Klassisches Flussmittel (Löten), Beizen von Metallen, Holzschutz", mat:"Sehr korrosiv auf Metallen (Chlorid + Zink) — nach Löten spülen!", warn:"Ätzend, umweltgefährlich (Zink)" },
+  { f:"ZnSO4", n:"Zinksulfat", k:"Salz", ph:"~ 5–6", sys:"Algizid / Passivierung", use:"Algizid in Kühlwasser, Zink-Quelle für Passivierungsschichten, Düngemittel", mat:"Zink schützt Stahl (Opferschutz), korrodiert Alu stark.", warn:"Umweltgefährlich (Zink für Wasserorganismen)" },
+  { f:"CuCl2", n:"Kupfer(II)-chlorid", k:"Salz", ph:"~ 3–4", sys:"Ätze (Leiterplatten)", use:"Kupfer-Ätze in der Elektronikfertigung, Katalysator, Holzschutz", mat:"Chlorid + Kupfer: stark korrosiv für Anlagen.", warn:"Ätzend, umweltgefährlich — Kupferabwasser behandeln!" },
+  { f:"FeSO4", n:"Eisensulfat", k:"Salz", ph:"~ 3–4 (leicht sauer)", sys:"Fällung / Wasserbehandlung", use:"Phosphat- und Sulfid-Fällung in Abwasser, Eisendosierung, Dechlorung", mat:"Korrosionsfördernd bei Fe-Resten.", warn:"Reizend" },
+  { f:"Al2(SO4)3", n:"Aluminiumsulfat", k:"Salz", ph:"~ 3–4 (sauer gelöst)", sys:"Flockung / Wasserbehandlung", use:"Klassisches Flockungsmittel (Trink- und Abwasser), Papierherstellung", mat:"Sauer und sulfathaltig: korrodiert Metalle; Kunststoffe geeignet.", warn:"Reizend (Säurewirkung in Wasser)" },
+  { f:"NaAlO2", n:"Natriumaluminat", k:"Base", ph:"~ 11–12", sys:"Wasserbehandlung", use:"Korrosionsschutz-Film in Kühlwasser, Flockungshilfe, Zeolith-Synthese", mat:"Baut schützende Alu-/Silikatfilme auf Stahl.", warn:"Ätzend (alkalisch)" },
+  { f:"Na2MoO4", n:"Natriummolybdat", k:"Inhibitor", ph:"~ 7–9", sys:"Moderne Kühlwasser-Inhibition", use:"Umweltfreundlicher Korrosionsinhibitor (Ersatz für Chromat und teilweise Nitrit), Film auf Stahl", mat:"Schützt Stahl und Aluminium-Passivschichten.", warn:"Geringe Toxizität; in höheren Dosierungen nötig als Nitrit" },
+  { f:"K2SiO3", n:"Kaliumsilikat", k:"Base", ph:"~ 12", sys:"Alkalischer Reiniger", use:"Wie Natriumsilikat: Korrosionsschutz und Dispergierung, besser löslich", mat:"Schützt Alu/Zink in Laugen.", warn:"Reizend; verkrustet beim Eintrocknen" },
+  { f:"C3Cl2N3NaO3", n:"Natriumdichlorisocyanurat (NaDCC)", k:"Oxidationsmittel", ph:"~ 6–7 (Lösung)", sys:"Chlor-Tabletten / Desinfektion", use:"Chlor-Tabletten für Pools, Trinkwasser, CIP-Desinfektion; dosierbarer Feststoff", mat:"Wie Hypochlorit — korrosiv bei aktivem Chlor; Elastomere leiden.", warn:"Stark oxidierend; + SÄURE → Chlorgas! + Ammoniak/Amine → Chlorkamine!" },
+  { f:"KBrO3", n:"Kaliumbromat", k:"Oxidationsmittel", ph:"~ 6", sys:"VERALTET: Mehl-/Brauereizusatz", use:"Früher Mehlbehandlung — HEUTE VERBOTEN; nur noch Labor/Materialprüfung", mat:"n/a", warn:"KREBSERREGEND (2B) — meiden, ersetzen" },
+  { f:"(NH4)2S2O8", n:"Ammoniumpersulfat", k:"Oxidationsmittel", ph:"~ 4–5", sys:"Ätze / Oberflächenvorbereitung", use:"Kupfer-Ätze (Leiterplatten), Beizen, Oberflächenaktivierung von Kunststoffen", mat:"Korrosiv für Metalle (Sulfat + aktivierend).", warn:"Brandfördernd; reizend, sensibilisierend" },
+
+  /* ---------- ERWEITERUNG: REDUKTIONSMITTEL ---------- */
+  { f:"NaBH4", n:"Natriumborhydrid", k:"Reduktionsmittel", ph:"~ 10–11 (alkalisch stabil)", sys:"Chemische Metallabscheidung", use:"Chemisches Vernickeln (Elektroless), Metallreduktion, Wasserstofferzeugung (Spezial)", mat:"Reduziert Metalloxide — kann Anlagenmetall angreifen.", warn:"+ SÄURE/SAURES WASSER → heftige WASSERSTOFF-Entwicklung (Explosionsgefahr)! Nur alkalisch halten" },
+
+  /* ---------- ERWEITERUNG: LÖSUNGSMITTEL ---------- */
+  { f:"C6H10O", n:"Cyclohexanon", k:"Lösungsmittel", ph:"neutral", sys:"Lösungsmittelreinigung", use:"Harz-, Farb- und Kleberlöser, Entfettung vor Lackierung", mat:"Viele Kunststoffe werden angegriffen.", warn:"Brennbar, reizend" },
+  { f:"C6H12", n:"Cyclohexan", k:"Lösungsmittel", ph:"neutral", sys:"Nichtwässrige Entfettung", use:"Nichtpolares Entfettungsmittel, Extraktion", mat:"Kunststoffe meist geeignet.", warn:"Extrem brennbar; narkotisierend" },
+  { f:"C10H16", n:"Terpentinöl (Pinen)", k:"Lösungsmittel", ph:"neutral", sys:"Naturharz-Reinigung", use:"Klassischer Harz-, Farb- und Wachs-Löser (natürliches Terpen)", mat:"Dichtungen/Lacke prüfen.", warn:"Brennbar; reagiert mit Oxidationsmitteln heftig; Allergiepotenzial" },
+  { f:"C6H12O2", n:"Butylacetat", k:"Lösungsmittel", ph:"neutral", sys:"Lackreinigung", use:"Lack- und Druckfarbenlöser, mild riechend, Standard in der Lackindustrie", mat:"Kunststoffe prüfen.", warn:"Leicht entzündlich" },
+  { f:"C4H10O2", n:"1-Methoxy-2-propanol", k:"Lösungsmittel", ph:"neutral", sys:"Industriereiniger", use:"Langsamflüchtiges Lösemittel in Industrie- und Lackreinigern, Drucker-Reinigung", mat:"Dichtungen/Lacke prüfen.", warn:"Leicht entzündlich, reizend" },
+  { f:"C7H8O", n:"Benzylalkohol", k:"Lösungsmittel", ph:"neutral", sys:"Lack- / Konservierung", use:"Lack- und Harzlöser, Konservierungsmittel in Formulierungen", mat:"Verträglich mit vielen Kunststoffen.", warn:"Sensibilisierend (Haupt-Allergie-Verdächtiger in Kosmetik); leichtentzündlich" },
+
+  /* ---------- ERWEITERUNG: INHIBITOREN & DESINFEKTION ---------- */
+  { f:"C7H7N3", n:"Tolyltriazol (BTT)", k:"Inhibitor", ph:"~ 7", sys:"Kupferschutz in allen Systemen", use:"Der Standard-Kupfer-Korrosionsinhibitor in Kühlwasser, Entkalkern und Kühlschmierstoffen", mat:"Schützt Kupfer/Messing; Stahl unbeeinflusst.", warn:"Geringe akute Toxizität; Umweltverhalten beachten (schwer abbaubar)" },
+  { f:"C7H5NS2", n:"Mercaptobenzothiazol (MBT)", k:"Inhibitor", ph:"~ 7", sys:"Kupferschutz / Gummi", use:"Kupfer-Korrosionsinhibitor (klassisch), Vulkanisationschemikalie", mat:"Schützt Kupfer in wässrigen Systemen.", warn:"Sensibilisierend, umweltgefährlich" },
+  { f:"C19H42BrN", n:"CTAB (Cetyltrimethylammoniumbromid)", k:"Sonstiges", ph:"~ 6–8", sys:"Kationische Desinfektion / Labor", use:"Kationisches Tensid-Desinfektionsmittel, Phasentransfer-Katalysator, Laborstandard", mat:"Kunststoffverträglich; Rückstände beachten.", warn:"Sensibilisierend, toxisch für Wasserorganismen; nicht mit Aniontensiden mischen" },
+  { f:"C7H6O2", n:"Benzoesäure", k:"Sonstiges", ph:"~ 2,5–3", sys:"Konservierung", use:"Konservierungsmittel (lebensmittelkonform als Benzoat), milder antiseptischer Zusatz", mat:"Verträglich.", warn:"Reizend als Pulver; Benzoate + Ascorbinsäure → Spuren Benzol (kontrovers diskutiert)" },
 ];
 
 /* Formel-Index (erste Definition gewinnt) */
@@ -653,14 +713,59 @@ const SHORT_NAMES = {
   "magnesiumhydroxid":"Mg(OH)2",
   "calciumhydroxid":"Ca(OH)2", "kalkwasser":"Ca(OH)2",
   "ammoniumhydroxid":"NH4OH",
-  "magnesiumchlorid":"MgCl2", "calciumsulfat":"CaSO4",
+  "magnesiumchlorid":"MgCl2", "magnesiumsulfat":"MgSO4", "bittersalz":"MgSO4",
+  "bromwasserstoffsäure":"HBr", "bromwasserstoffsaeure":"HBr",
+  "salpetrige säure":"HNO2", "salpetrige saeure":"HNO2",
+  "schweflige säure":"H2SO3", "schweflige saeure":"H2SO3",
+  "hypochlorige säure":"HClO", "hypochlorige saeure":"HClO",
+  "bernsteinsäure":"C4H4O4", "bernsteinsaeure":"C4H4O4",
+  "adipinsäure":"C6H10O4", "adipinsaeure":"C6H10O4",
+  "hedp":"C2H8O7P2", "etidronsäure":"C2H8O7P2", "etidronsaeure":"C2H8O7P2",
+  "atmp":"C3H12NO9P3",
+  "pbtc":"C7H11O9P3",
+  "lithiumhydroxid":"LiOH", "lithiumlauge":"LiOH",
+  "bariumhydroxid":"Ba(OH)2",
+  "tmah":"C4H13NO", "tetramethylammoniumhydroxid":"C4H13NO",
+  "mdea":"C5H13NO2", "n-methyldiethanolamin":"C5H13NO2",
+  "dipa":"C6H15NO2", "diisopropanolamin":"C6H15NO2",
+  "piperazin":"C4H10N2",
+  "pyridin":"C5H5N",
+  "dmba":"C9H13N", "dimethylbenzylamin":"C9H13N", "n,n-dimethylbenzylamin":"C9H13N",
+  "octadecylamin":"C18H39N", "filminhibitor":"C18H39N",
+  "tributylamin":"C12H27N",
+  "salmiak":"NH4Cl", "ammoniumchlorid":"NH4Cl",
+  "ammoniumsulfat":"(NH4)2SO4",
+  "stpp":"Na5P3O10", "natriumtripolyphosphat":"Na5P3O10", "tripolyphosphat":"Na5P3O10",
+  "kaliumphosphat":"K3PO4",
+  "zinkchlorid":"ZnCl2",
+  "zinksulfat":"ZnSO4",
+  "kupferchlorid":"CuCl2", "kupfer(II)-chlorid":"CuCl2",
+  "eisensulfat":"FeSO4",
+  "aluminiumsulfat":"Al2(SO4)3", "alaun":"Al2(SO4)3",
+  "natriumaluminat":"NaAlO2",
+  "natriummolybdat":"Na2MoO4", "molybdat":"Na2MoO4",
+  "kaliumsilikat":"K2SiO3",
+  "nadcc":"C3Cl2N3NaO3", "natriumdichlorisocyanurat":"C3Cl2N3NaO3", "chlor-tabletten":"C3Cl2N3NaO3", "chlorelchen":"C3Cl2N3NaO3", "pooltabletten":"C3Cl2N3NaO3",
+  "kaliumbromat":"KBrO3",
+  "ammoniumpersulfat":"(NH4)2S2O8",
+  "natriumborhydrid":"NaBH4", "borhydrid":"NaBH4",
+  "cyclohexanon":"C6H10O",
+  "cyclohexan":"C6H12",
+  "terpentin":"C10H16", "terpentinöl":"C10H16", "terpentinoel":"C10H16",
+  "butylacetat":"C6H12O2",
+  "methoxypropanol":"C4H10O2", "1-methoxy-2-propanol":"C4H10O2",
+  "benzylalkohol":"C7H8O",
+  "tolyltriazol":"C7H7N3", "btt":"C7H7N3", "kupferinhibitor":"C7H7N3",
+  "mbt":"C7H5NS2", "mercaptobenzothiazol":"C7H5NS2",
+  "ctab":"C19H42BrN", "cetyltrimethylammoniumbromid":"C19H42BrN",
+  "benzoesäure":"C7H6O2", "benzoesaeure":"C7H6O2",
 };
 Object.keys(SHORT_NAMES).forEach(n => {
   if (SHORT_NAMES[n].startsWith("ENZ_")) {
     const key = SHORT_NAMES[n];
     if (!(key in DB_BY_FORMULA)) DB_BY_FORMULA[key] = DB.findIndex(e => e.n.toLowerCase().startsWith(key.slice(4).toLowerCase()));
     if (!(n in DB_BY_NAME)) DB_BY_NAME[n] = DB_BY_FORMULA[key];
-  } else if (!(n in DB_BY_NAME)) {
+  } else if (!(n in DB_BY_NAME) && DB_BY_FORMULA[SHORT_NAMES[n]] !== undefined) {
     DB_BY_NAME[n] = DB_BY_FORMULA[SHORT_NAMES[n]];
   }
 });
@@ -756,11 +861,11 @@ function analyzeSingle(input) {
 }
 
 /* ---------- Kombinationsprüfung ---------- */
-const HYPOCHLORITE = ["NaOCl", "Ca(OCl)2"];
+const HYPOCHLORITE = ["NaOCl", "Ca(OCl)2", "C3Cl2N3NaO3"];
 const ACID_FORMULAS = ["HCl","H2SO4","HNO3","H3PO4","HF","NH2SO3H","CH3COOH","C2H2O4","C6H8O7","HCOOH","C3H6O3","HClO4","C2H4O3"];
-const BASE_FORMULAS = ["NaOH","KOH","Ca(OH)2","Mg(OH)2","NH3","NH4OH","Na2CO3","K2CO3","Na3PO4","Na2SiO3","Na2O","C2H7NO","C4H11NO2","C6H15NO3","C3H9NO","C4H11NO","C4H9NO","C6H13N","C2H8N2","C4H13N3","C6H15N","C4H11N"];
-const AMINE_FORMULAS = ["NH3","NH4OH","C2H7NO","C4H11NO2","C6H15NO3","C3H9NO","C4H11NO","C4H9NO","C6H13N","C2H8N2","C4H13N3","C6H15N","C4H11N","C6H12N4","C7H9N","C6H7N","C4H12N2O"];
-const OXIDIZER_FORMULAS = ["H2O2","NaOCl","Ca(OCl)2","NaClO2","ClO2","O3","KMnO4","K2S2O8","C2H6O12Na4","NaBO3","K2Cr2O7"];
+const BASE_FORMULAS = ["NaOH","KOH","Ca(OH)2","Mg(OH)2","NH3","NH4OH","Na2CO3","K2CO3","Na3PO4","Na2SiO3","Na2O","K3PO4","NaAlO2","LiOH","Ba(OH)2","C4H13NO","C2H7NO","C4H11NO2","C6H15NO3","C3H9NO","C4H11NO","C4H9NO","C6H13N","C2H8N2","C4H13N3","C6H15N","C4H11N","C5H13NO2","C6H15NO2","C4H10N2","C9H13N","C18H39N","C12H27N"];
+const AMINE_FORMULAS = ["NH3","NH4OH","NH4Cl","(NH4)2SO4","C2H7NO","C4H11NO2","C6H15NO3","C3H9NO","C4H11NO","C4H9NO","C6H13N","C2H8N2","C4H13N3","C6H15N","C4H11N","C6H12N4","C7H9N","C6H7N","C4H12N2O","C5H13NO2","C6H15NO2","C4H10N2","C9H13N","C18H39N","C12H27N"];
+const OXIDIZER_FORMULAS = ["H2O2","NaOCl","Ca(OCl)2","C3Cl2N3NaO3","NaClO2","ClO2","O3","KMnO4","K2S2O8","(NH4)2S2O8","C2H6O12Na4","NaBO3","K2Cr2O7","KBrO3"];
 const REDUCER_FORMULAS = ["Na2SO3","NaHSO3","Na2S2O3","Na2S2O4","C6H8O6","N2H4","CH4N2S"];
 const FLAMMABLE_SOLVENTS = ["C3H8O","C2H6O","C3H6O","CH4O","C4H8O","C6H14","C7H16","C7H8","C8H10","C4H8O2","C2H3N","C3H4O"];
 const ORGANIC_OXIDATION_RISK = ["C3H8O","C2H6O","C3H6O","CH4O","C4H8O","C6H14","C7H16","C7H8","C8H10","C6H14O2","C3H8O3","C3H8O2","C2H6O2","C6H8O6"];
@@ -814,6 +919,11 @@ const COMBO_RULES = [
     test: (a, b) => (ACID_FORMULAS.includes(a.f) && CARBONATE.includes(b.f)) || (ACID_FORMULAS.includes(b.f) && CARBONATE.includes(a.f)),
     level: "warn",
     text: "💨 Säure + Carbonat → heftige CO₂-Entwicklung (Schaum, Überdruck in Rohrleitungen und Kanistern!). Normaler Entkalkungseffekt – aber Gasableitung/Geschlossenheit beachten."
+  },
+  {
+    test: (a, b) => (["NaBH4"].includes(a.f) && (ACID_FORMULAS.includes(b.f) || b.f === "H2O")) || (["NaBH4"].includes(b.f) && (ACID_FORMULAS.includes(a.f) || a.f === "H2O")),
+    level: "bad",
+    text: "🔥 Borhydrid + Säure (oder saures Wasser) → heftige WASSERSTOFF-Entwicklung (Explosionsgefahr!). Nur alkalisch stabil halten; niemals mit Entkalkern oder sauren Bädern kombinieren."
   },
   {
     test: (a, b) => (["KCN"].includes(a.f) && ACID_FORMULAS.includes(b.f)) || (["KCN"].includes(b.f) && ACID_FORMULAS.includes(a.f)),
