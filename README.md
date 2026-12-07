@@ -12,7 +12,7 @@ Einfach `index.html` im Browser öffnen — keine Installation, kein Build, kein
   - Syntaxprüfung (Elemente, Klammern, Hydrate wie `CuSO4·5H2O`, Ladungen)
   - Valenz-/Ladungsbilanz über übliche Oxidationsstufen (erkennt chemisch unmögliche Formeln)
   - Molmasse, Elementzusammensetzung
-- **Stoffdatenbank:** 117 Stoffe in 12 Kategorien (Säuren, Basen, Amine, Lösungsmittel, Oxidationsmittel, Chelatbildner, Tenside, Enzyme …) mit pH, Reinigungs-Einsatz, Materialverträglichkeit und Gefahrenhinweisen
+- **Stoffdatenbank:** 164 Stoffe in 12 Kategorien (Säuren, Basen, Amine, Lösungsmittel, Oxidationsmittel, Chelatbildner, Tenside, Enzyme …) mit pH, Reinigungs-Einsatz, Materialverträglichkeit und Gefahrenhinweisen
 - **Reinigungssystem-Bewertung:** passender Systemtyp (alkalisch / sauer / neutral / desinfizierend)
 - **Kombinationsprüfung:** Gefahrenregeln für Mischungen (Chlorgas durch Bleiche + Säure, Chlorkamine durch Bleiche + Ammoniak/Amine, Peroxid-Bildung, Nitrosamine, Überdruck durch Säure + Carbonat u. a.) plus Empfehlungen für sinnvolle Kombinationen
 
